@@ -35,28 +35,32 @@
 
             <v-card-text>
                 <div class="small-tab-header d-flex d-md-none flex-column">
-                    <v-row no-gutters style="justify-content: space-between; align-items: center;">
-                        <v-chip color="primary" text-color="white" class="ma-0" elevation="2">
-                            {{ rightCardTitle }}
-                        </v-chip>
-                        <v-btn  v-if="categoryOpened" variant="outlined" style="margin-left: 16px;" @click="closeCategoryInfo">
-                            <template v-slot:default>
-                                    see categories
-                            </template>
-                            <template v-slot:prepend>
+                    <!-- <v-row no-gutters style="justify-: center; align-items: center;"> -->
+                        <div v-if="!categoryListOpened" style="display: flex; justify-content: center; align-content: center; gap: 16px;">
+                            <v-chip color="primary" text-color="white" style="margin-bottom: 8px;" elevation="2">
+                                {{ rightCardTitle }}
+                            </v-chip>
+                        </div>
+                        <div style="display: flex; justify-content: center; align-content: center; gap: 16px;">
+                            <v-btn  v-if="categoryOpened" variant="outlined" @click="closeCategoryInfo">
+                                <template v-slot:default>
+                                        see categories
+                                </template>
+                                <template v-slot:prepend>
+                                        <v-icon size="large">mdi-arrow-left</v-icon>
+                                </template>
+                            </v-btn>
+                            <v-btn v-if="categoryTransactionsOpened && selectedTransaction" variant="outlined" @click="closeTransactionInfo">
+                                <template v-slot:default>
+                                    see transactions
+                                </template>
+                                <template v-slot:prepend>
                                     <v-icon size="large">mdi-arrow-left</v-icon>
-                            </template>
-                        </v-btn>
-                        <v-btn v-if="categoryTransactionsOpened && selectedTransaction" variant="outlined" style="margin-left: 16px;" @click="closeTransactionInfo">
-                            <template v-slot:default>
-                                see transactions
-                            </template>
-                            <template v-slot:prepend>
-                                <v-icon size="large">mdi-arrow-left</v-icon>
-                            </template>
-                        </v-btn>
-                        <p v-if="categoryOpened && transactionsByCategories[selectedCategoryIndex].length === 0">No transactions of this category</p>
-                    </v-row>
+                                </template>
+                            </v-btn>
+                            <p v-if="categoryOpened && transactionsByCategories[selectedCategoryIndex].length === 0">No transactions of this category</p>
+                        </div>
+                    <!-- </v-row> -->
                 </div>
                 <div v-if="categoryListOpened">
                     <v-row no-gutters style="padding: 12px 16px;">
@@ -299,7 +303,6 @@ watch(() => store.statsCurrencyFilter, (newValue) => {
 .small-tab-header {
   padding: 12px 16px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  margin-bottom: 16px;
 }
 
 .transaction-info-item {
