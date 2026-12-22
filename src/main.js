@@ -8,19 +8,25 @@ import * as directives from 'vuetify/directives'
 import '@mdi/font/css/materialdesignicons.css'
 import { VueQueryPlugin } from '@tanstack/vue-query'
 import { createPinia } from 'pinia';
+import { createRouter, createWebHashHistory } from 'vue-router';
+import Transactions from './views/TransactionsView.vue'
+import Statistics from './views/StatisticsView.vue'
+import BudgetAndGoals from './views/BudgetAndGoalsView.vue'
+import AuthPage from './components/AuthPage.vue';
 
-// const router = createRouter({
-//     history: createWebHashHistory(),
-//     routes: [
-//         {path: '/', redirect: '/Transactions'},
-//         {path: '/Transactions', name: 'Transactions', component: Transactions},
-//         {path: '/Statistics', name: 'Statistics', component: Statistics, props: (route) => ({
-//             categories: route.params.categories,
-//             transactions: route.params.transactions
-//           })},
-//         {path: '/BudgetAndGoals', name: 'BudgetAndGoals', component: BudgetAndGoals}
-//     ]
-// })
+const router = createRouter({
+    history: createWebHashHistory(),
+    routes: [
+        {path: '/', redirect: '/Transactions'},
+        {path: '/auth', component: AuthPage},
+        {path: '/Transactions', name: 'Transactions', component: Transactions},
+        {path: '/Statistics', name: 'Statistics', component: Statistics, props: (route) => ({
+            categories: route.params.categories,
+            transactions: route.params.transactions
+          })},
+        {path: '/BudgetAndGoals', name: 'BudgetAndGoals', component: BudgetAndGoals}
+    ]
+})
 
 const vuetify = createVuetify({
     components,
@@ -46,7 +52,7 @@ const vuetify = createVuetify({
 
 createApp(App)
 .use(vuetify)
-// .use(router)
+.use(router)
 .use(createPinia())
 .use(VueQueryPlugin)
 .mount('#app')
