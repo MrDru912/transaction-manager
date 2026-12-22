@@ -79,9 +79,9 @@ const downloadTransactionsList = () => {
 
 <style scoped>
 
-.transactions-container {
+/* .transactions-container {
   position: relative;
-  left: 220px;
+  left: 256px;
   width: calc(100% - 220px);
 }
 
@@ -89,7 +89,9 @@ const downloadTransactionsList = () => {
   .transactions-container {
     left: 100px;
     width: calc(100% - 100px);
+    left: 256px;
+    width: 100%;
   }
 }
-
+ */
 </style>

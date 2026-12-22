@@ -21,18 +21,18 @@ export const filterTransactionsByDateInterval = (t: Transaction, filterFrom, fil
     return true;
 }
 
-// export const filterTransactionsByType = (t: Transaction, transactionType: TransactionType | 'All') => {
-//     switch (transactionType) {
-//         case 'All':
-//             return true;
-//         case TransactionType.OUTGOING:
-//             if (t.type === TransactionType.OUTGOING) return true;
-//             else return false;
-//         case TransactionType.INCOMING:
-//             if (t.type === TransactionType.INCOMING) return true;
-//             else return false;
-//     }
-// }
+export const filterTransactionsByType = (t: Transaction, transactionType: TransactionType | 'ALL') => {
+    switch (transactionType) {
+        case 'ALL':
+            return true;
+        case TransactionType.OUTGOING:
+            if (t.type === TransactionType.OUTGOING) return true;
+            else return false;
+        case TransactionType.INCOMING:
+            if (t.type === TransactionType.INCOMING) return true;
+            else return false;
+    }
+}
 
 export function filterTransactionByCurrency (t: Transaction, transactionCurrency: undefined | string) {
      return !transactionCurrency || (transactionCurrency && transactionCurrency === t.currency);

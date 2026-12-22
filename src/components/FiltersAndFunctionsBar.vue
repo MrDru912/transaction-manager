@@ -1,109 +1,75 @@
 <!-- FilterControls.vue -->
 <template>
-  <v-row no-gutters>
+  <v-row no-gutters style="height: 100%;">
     <!-- Desktop -->
-    <div class="controls-container d-none d-lg-flex">
-      <v-text-field
-        v-model="filterFrom"
-        color="primary"
-        :hide-details="true"
-        type="date"
-        variant="solo"
-        label="From"
-        class="pr-1 filter-text-field"
-      />
-      <v-text-field
-        v-model="filterTo"
-        style="height: 50px"
-        color="primary"
-        :hide-details="true"
-        type="date"
-        variant="solo"
-        label="To"
-        class="pr-1 filter-text-field"
-      />
-      <v-select
-        v-model="store.statsCurrencyFilter"
-        style="height: 50px; width: 120px;"
-        class="mx-1 filter-text-field"
-        label="Currency"
-        variant="solo"
-        color="primary"
-        :items="currencies"
-        @update:modelValue="transactionCurrencyUpdated"
-      />
-      <v-select
-        v-model="store.transactionType"
-        style="height: 50px; width: 130px;"
-        class="mx-1 filter-text-field"
-        label="Type"
-        variant="solo"
-        color="primary"
-        :items="store.transactionTypes"
-        @update:modelValue="transactionTypeUpdated"
-      />
+    <div class="controls-container d-none d-md-flex">
+      <div class="desktop-actions">
+        <MyBtn
+          variant="text"
+          color="#555555"
+          hover-color="#7C3AED"
+          @click="filtersDialog = true"
+        >
+          <v-icon size="small">mdi-filter</v-icon>
+          Filters
+        </MyBtn>
 
-      <!-- Desktop action buttons injected by parent -->
-      <slot name="actions-desktop" />
+        <MyBtn
+          variant="text"
+          color="#555555"
+          hover-color="#7C3AED"
+          @click="$emit('manage-categories')"
+        >
+          <v-icon size="small">mdi-tag-multiple</v-icon>
+          Categories
+        </MyBtn>
+
+        <MyBtn
+          variant="text"
+          color="#555555"
+          hover-color="#7C3AED"
+          @click="$emit('download')"
+        >
+          <v-icon size="small">mdi-download</v-icon>
+          Export
+        </MyBtn>
+
+        <MyBtn
+          variant="filled"
+          color="#555555"
+          hover-color="#7C3AED"
+          @click="$emit('add-item')"
+        >
+          <v-icon size="small">mdi-plus</v-icon>
+          Add Transaction
+        </MyBtn>
+      </div>
     </div>
   </v-row>
 
   <!-- Mobile -->
-  <div class="controls-container d-flex d-lg-none">
-    <v-menu :close-on-content-click="false">
-      <template #activator="{ props }">
-        <BouncingButton v-bind="props" width="100px">Filters</BouncingButton>
-      </template>
-      <v-list class="filter-list" style="background-color: whitesmoke;">
-        <v-text-field
-          v-model="filterFrom"
-          variant="solo"
-          color="primary"
-          :hide-details="true"
-          type="date"
-          label="From"
-          class="mx-1"
-        />
-        <v-text-field
-          v-model="filterTo"
-          variant="solo"
-          color="primary"
-          :hide-details="true"
-          type="date"
-          label="To"
-          class="mx-1"
-        />
-        <v-select
-          v-model="store.statsCurrencyFilter"
-          variant="solo"
-          style="height: 50px;"
-          class="mx-1 filter-text-field"
-          label="Filter by currency"
-          color="primary"
-          :items="currencies"
-          :hide-details="true"
-          @update:modelValue="transactionCurrencyUpdated"
-        />
-        <v-select
-          v-model="store.transactionType"
-          variant="solo"
-          style="height: 50px;"
-          class="mx-1 filter-text-field"
-          label="Filter by type"
-          color="primary"
-          :items="store.transactionTypes"
-          :hide-details="true"
-          @update:modelValue="transactionTypeUpdated"
-        />
-      </v-list>
-    </v-menu>
+  <div class="controls-container d-flex d-md-none">
+    <MyBtn
+      variant="filled"
+      color="#7C3AED"
+      @click="filtersDialog = true"
+    >
+      <v-icon size="small">mdi-filter</v-icon>
+      Filters
+    </MyBtn>
 
     <v-menu>
       <template #activator="{ props }">
-        <BouncingButton v-bind="props" width="100px">Manage</BouncingButton>
+        <MyBtn
+          v-bind="props"
+          variant="filled"
+          color="#7C3AED"
+        >
+          <v-icon size="small">mdi-menu</v-icon>
+          Manage
+        </MyBtn>
       </template>
       <v-list>
-        <!-- Mobile action items injected by parent -->
         <slot name="actions-mobile" />
       </v-list>
     </v-menu>
@@ -111,17 +77,24 @@
 
   <!-- Dialogs injected by parent -->
   <slot name="dialogs" />
-</template>
 
+  <MyDialog v-model="filtersDialog">
+    <FiltersDialog
+      @close-form="filtersDialog = false"
+    />
+  </MyDialog>
+</template>
 
 <script setup lang="ts">
 import { Ref, ref } from "vue";
 import { Category, Transaction } from "../types";
-import BouncingButton from "./BouncingButton.vue";
 import { useCurrencies } from "../composables/useCurrencies";
 import { useGlobalStore } from "../stores/globalStore";
+import MyBtn from "./MyBtn.vue";
+import FiltersDialog from "./FiltersDialog.vue";
+import MyDialog from "./MyDialog.vue";
 
-const  { data: currencies } = useCurrencies();
+const { data: currencies } = useCurrencies();
 const store = useGlobalStore();
 
 const props = withDefaults(
@@ -143,47 +116,23 @@ const emits = defineEmits<{
   (event: "download"): void;
 }>();
 
-
-const filterFrom: Ref<undefined | string> = ref(undefined)
-const filterTo: Ref<undefined | string> = ref(undefined)
-
-// const transactionTypes: TransactionTypeItem[] = [
-//     { title: 'All', value: 'ALL' },
-//     { title: 'Incoming', value: TransactionType.INCOMING },
-//     { title: 'Outgoing', value: TransactionType.OUTGOING },
-//   ]
-
-// const transactionType = ref<TransactionType | 'ALL'>('ALL');
-// const transactionType: Ref<TransactionType | 'ALL'> = store.transactionType || TransactionType.OUTGOING;
-
-function transactionCurrencyUpdated (newValue: string) {
-    store.setCurrencyFilter(newValue);
-}
-
-function transactionTypeUpdated (newValue: string) {
-    store.setTransactionType(newValue);
-}
-
-
-
-
+const filtersDialog = ref(false);
 </script>
 
 <style scoped>
-
-.filter-text-field{
-    height: 50px;
+.controls-container {
+  gap: 8px;
+  padding: 8px;
+  background-color: #ffffff;
 }
 
-@media screen and (max-width: 400px) {
-    .filter-text-field{
-        height: 30px;
-    }
+.desktop-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
 }
 
 .menu-item {
-    margin-inline: 3px;
+  margin-inline: 3px;
 }
-
-
 </style>

@@ -13,7 +13,7 @@ export const useGlobalStore = defineStore('global', () => {
     { title: 'Outgoing', value: TransactionType.OUTGOING },
   ]
 
-  const statsCurrencyFilter = ref(localStorage.getItem('currency-filter') || 'USD')
+  const statsCurrencyFilter = ref(localStorage.getItem('currency-filter') || 'ALL')
   const transactionType: Ref<TransactionType | 'ALL'> = ref(localStorage.getItem('transaction-type') as TransactionType | 'ALL' || TransactionType.OUTGOING)
 
   function setCurrencyFilter(value: string) {
