@@ -1,55 +1,78 @@
 <template>
-  <div class="form-card">
-
-    <!-- Header -->
-    <div class="form-header">
-      Manage categories
-    </div>
-
-    <!-- Category list -->
-    <div class="form-body">
+    <BaseFormCard :width="350" :height="450">
+    <template #header>
+      <span style="background-color: #7C3AED30 !important; padding: 8px 12px;">
+        Manage categories
+      </span>
+    </template>
+    <template #body>
       <div
         v-for="(category, i) in categories"
         :key="i"
         class="category-row"
       >
-        <v-text-field
-          readonly 
+        <MyInput 
           variant="solo"
-          color="primary"
           v-model="categories[i].name"
-          :hide-details="true"
-          required
-          :autofocus="i === 0"
-          class="category-field"
+          :disabled="true"
+          placeholder="Category name"
+          background-color="#f5f5f5"
         />
-        <BouncingButton @click="updateCategory(i)">
-          <v-icon icon="mdi-pencil" size="large" />
-        </BouncingButton>
-        <BouncingButton color="#e57373" @click="deleteCategory(i)">
+
+      <!-- <MyBtn type="button" variant="filled" color="#555555" hover-color="#7C3AED " :width="60" @click="updateCategory(i)">
+                  <v-icon icon="mdi-pencil" size="large" />
+      </MyBtn> -->
+                  <MyBtn 
+  color="#7C3AED" 
+  variant="text" 
+  height="40px" 
+  width="64px"
+  class="ma-0 mr-0"
+  @click="updateCategory(i)"
+>
+                    <v-icon icon="mdi-pencil" size="large" />
+</MyBtn>
+
+      <!-- <MyBtn variant="text" color="#e57373" :width="50" :height="50" @click="$emit('close-form')">
           <v-icon icon="mdi-delete" size="large" />
-        </BouncingButton>
+      </MyBtn> -->
+                        <ConfirmationBtn
+                    variant="delete"
+                    tooltip="Permanently delete this item"
+                    height="40px" 
+                    width="64px"
+                    @delete="deleteCategory(i)"
+                    :delete-duration="800">
+                    <v-icon size="large">mdi-delete</v-icon>
+                  </ConfirmationBtn>
+
       </div>
 
       <div v-if="categories.length === 0" class="empty-state">
         No categories yet. Add one below.
       </div>
-    </div>
+    </template>
+    <template #actions>
+      <MyBtn type="button" variant="outlined" color="#e57373" :width="60" @click="$emit('close-form')">Cancel</MyBtn>
+      <MyBtn type="button" variant="filled" color="#555555" hover-color="#7C3AED " :width="60" @click="addCategory">Add category</MyBtn>
+    </template>
+  </BaseFormCard>
 
-    <!-- Actions -->
-    <div class="form-actions">
-      <BouncingButton type="button" color="#e57373" :width="60" @click="$emit('close-form')">Cancel</BouncingButton>
-      <BouncingButton @click="addCategory" :width="60">Add</BouncingButton>
-    </div>
-
-    <v-dialog v-model="categoryDialog" width="350px" height="300px">
+    <!-- <v-dialog v-model="categoryDialog" width="350px" height="300px">
       <CategoryDialog
         :category="selectedCategory"
         :operation-type="operationType"
         @close-form="categoryDialog = false"
       />
-    </v-dialog>
-  </div>
+    </v-dialog> -->
+  
+  <MyDialog v-model="categoryDialog" nested>
+      <CategoryDialog
+        :category="selectedCategory"
+        :operation-type="operationType"
+        @close-form="categoryDialog = false"
+      />
+  </MyDialog> 
 </template>
 
 
@@ -60,6 +83,11 @@ import CategoryDialog from "./CategoryDialog.vue";
 import { OperationType } from "./OperationType";
 import { useCategoryMutations } from "../composables/useCategories";
 import { Category, Transaction } from "../types";
+import MyBtn from "./MyBtn.vue";
+import MyInput from "./MyInput.vue";
+import MyDialog from "./MyDialog.vue";
+import BaseFormCard from "./BaseFormCard.vue";
+import ConfirmationBtn from './ConfirmationBtn.vue';
 
 // const transactionsStore = useTransactionsStore();
 // const store = useCategoryStore();
@@ -112,28 +140,43 @@ const deleteCategory = async (index: number) => {
 
 
 <style scoped>
-.form-card {
+/* .form-card {
   background: #fff;
-  border-radius: 12px;
+  border-radius: 4px;
   overflow: hidden;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
   display: flex;
   flex-direction: column;
+  width: 350px;
+  height: 500px;
 }
 
-
-@keyframes aurora {
-  0%   { background-position: 0% 50%; }
-  50%  { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+.form-header {
+  padding: 10px;
+  font-size: 18px;
+  font-weight: 500;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  text-align: left !important;
+  color: rgba(0, 0, 0, 0.87) !important;
+  background: transparent !important;
 }
 
 .form-body {
-      background-color: whitesmoke;
- flex: 1;
-  padding: 8px 16px;
+  background-color: fff;
+  padding: 12px;
   overflow-y: auto;
   max-height: 500px;
+}
+
+.form-actions {
+  background-color: fff;
+  display: flex;
+  justify-content: end;
+  gap: 8px;
+  padding: 8px 16px;
+} */
+
+.form-grid {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -142,7 +185,11 @@ const deleteCategory = async (index: number) => {
 .category-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
+  padding: 6px;
+  margin-bottom: 4px;
+  border-radius: 4px;
+  background-color: rgba(0, 0, 0, 0.04);
 }
 
 .category-field {
@@ -156,12 +203,4 @@ const deleteCategory = async (index: number) => {
   padding: 16px 0;
 }
 
-.form-actions {
-  background-color: whitesmoke;
-  margin-top: auto; 
-  padding: 8px 16px;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
-  display: flex;
-  justify-content: flex-end;
-}
 </style>

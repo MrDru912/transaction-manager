@@ -1,50 +1,38 @@
 <template>
-  <div class="form-card">
-
-    <!-- Header -->
-    <div v-if="operationType === OperationType.ADD" class="form-header">
-      Add category
-    </div>
-    <div v-if="operationType === OperationType.UPDATE" class="form-header">
-      Update category
-    </div>
-
-    <!-- Category list -->
-    <div class="form-body">
-        <v-text-field
-          variant="solo"
-          color="primary"
-          v-model="categoryName"
-          placeholder="Name"
-          :hide-details="true"
-          required
-          class="category-field"
+  <BaseFormCard :width="250" :height="270">
+    <template #header>
+      {{ formHeader }}
+    </template>
+    <template #body>
+        <MyInput 
+          label="Name" 
+          v-model="categoryName" 
+          placeholder="Tesco"
+          style="margin-bottom: 16px;"
         />
-        <v-text-field
-          variant="solo"
-          color="primary"
-          v-model="categoryDescription"
-          placeholder="Description"
-          :hide-details="true"
-          required
-          class="category-field"
+        <MyInput 
+          label="Description" 
+          v-model="categoryDescription" 
+          placeholder="Prague"
+          style="padding: 4px;"
         />
-    </div>
-    <!-- Actions -->
-    <div class="form-actions">
-      <BouncingButton type="button" color="#e57373" :width="60" @click="$emit('close-form')">Cancel</BouncingButton>
-      <BouncingButton v-if="operationType === OperationType.ADD" :width="60" @click="addCategory">Save</BouncingButton>
-      <BouncingButton v-if="operationType === OperationType.UPDATE" :width="60" @click="updateCategory">Save</BouncingButton>
-    </div>
-  </div>
+    </template>
+    <template #actions>
+        <MyBtn type="button" variant="outlined" color="#e57373" :width="60" @click="$emit('close-form')">Cancel</MyBtn>
+        <MyBtn type="submit" variant="filled" color="#000" hover-color="#7C3AED" @click="saveCategory" :width="60">Save</MyBtn>
+    </template>
+  </BaseFormCard>
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import BouncingButton from "./BouncingButton.vue";
 import { Category } from "../types";
 import { OperationType } from "./OperationType";
 import { useCategoryMutations } from "../composables/useCategories";
+import MyBtn from "./MyBtn.vue";
+import MyInput from "./MyInput.vue";
+import BaseFormCard from "./BaseFormCard.vue";
 
 const { addCategory: useAddcategory, updateCategory: useUpdateCategory } = useCategoryMutations();
 
@@ -74,7 +62,19 @@ const emits = defineEmits<{
 (event: "close-form"): void;
 }>();
 
+const formHeader = computed(() => {
+  return props.operationType === OperationType.ADD ? "Add category" : "Update category";
+});
+
 const itemDialog = ref(false);
+
+function saveCategory() {
+  if (props.operationType === OperationType.ADD) {
+    addCategory();
+  } else if (props.operationType === OperationType.UPDATE) {
+    updateCategory();
+  }
+}
 
 const addCategory = async () => {
   const newCategory: Omit<Category, "id"> = {
@@ -112,56 +112,6 @@ const closeForm = () => {
 
 
 <style scoped>
-.form-card {
-  background: #fff;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
-  display: flex;
-  flex-direction: column;
-}
 
 
-@keyframes aurora {
-  0%   { background-position: 0% 50%; }
-  50%  { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-.form-body {
-      background-color: whitesmoke;
- flex: 1;
-  padding: 8px 16px;
-  overflow-y: auto;
-  max-height: 500px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.category-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.category-field {
-  flex: 1;
-}
-
-.empty-state {
-  text-align: center;
-  color: #aaa;
-  font-size: 0.9rem;
-  padding: 16px 0;
-}
-
-.form-actions {
-  background-color: whitesmoke;
-  margin-top: auto; 
-  padding: 8px 16px;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
-  display: flex;
-  justify-content: flex-end;
-}
 </style>
