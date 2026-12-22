@@ -1,0 +1,156 @@
+<template>
+  <div class="auth-container">
+    <div class="tabs">
+      <div v-if="mode === 'login'" :class="{ active: mode === 'login' }" >Login</div>
+      <div v-else :class="{ active: mode === 'register' }" >Register</div>
+    </div>
+
+    <form @submit.prevent="submit">
+      <div class="field">
+        <label>Email</label>
+        <!-- <input v-model="email" type="email" placeholder="you@example.com" required /> -->
+        <MyInput v-model="email" type="email" placeholder="you@example.com" required />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <!-- <input v-model="password" type="password" placeholder="••••••••" required /> -->
+        <MyInput v-model="password" type="password" placeholder="••••••••" required />
+      </div>
+      <div class="field">
+        <MyBtn type="submit" :disabled="loading"  variant="filled" color="#555555" hover-color="#7C3AED" :width="60">
+          {{ loading ? 'Loading...' : mode === 'login' ? 'Login' : 'Register' }}
+        </MyBtn>
+      </div>
+      <div class="field">
+        <MyBtn v-if="mode === 'login'" @click="mode = 'register'" type="submit" variant="filled" color="#555555" hover-color="#7C3AED" :width="60">Don't have an account? Register</MyBtn>
+        <MyBtn v-if="mode === 'register'" @click="mode = 'login'" type="submit" variant="filled" color="#555555" hover-color="#7C3AED" :width="60">Already have an account? Login</MyBtn>
+      </div>
+
+      <p v-if="error" class="error">{{ error }}</p>
+      <p v-if="successMessage" class="success">{{ successMessage }}</p>
+    </form>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { authApi } from '../api/auth'
+import MyBtn from '../components/MyBtn.vue'
+import MyInput from '../components/MyInput.vue'
+
+const router = useRouter()
+
+const mode = ref<'login' | 'register'>('login')
+const email = ref('')
+const password = ref('')
+const loading = ref(false)
+const error = ref('')
+const successMessage = ref('')
+
+async function submit() {
+  error.value = ''
+  successMessage.value = ''
+  loading.value = true
+
+  try {
+    if (mode.value === 'login') {
+      const response = await authApi.login({ email: email.value, password: password.value })
+      localStorage.setItem('access_token', response.accessToken)
+      localStorage.setItem('refresh_token', response.refreshToken)
+      await router.push('/transactions')
+    } else {
+      const response = await authApi.register({ email: email.value, password: password.value })
+      localStorage.setItem('access_token', response.accessToken)
+      localStorage.setItem('refresh_token', response.refreshToken)
+      await router.push('/transactions')
+    }
+  } catch (e: any) {
+    error.value = e.response?.data?.message ?? 'Something went wrong'
+  } finally {
+    loading.value = false
+  }
+}
+</script>
+
+<style scoped>
+.auth-container {
+  max-width: 400px;
+  margin: 4rem auto;
+  padding: 2rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+}
+
+.tabs {
+  display: flex;
+  margin-bottom: 1.5rem;
+    background-color: #7C3AED30;
+
+}
+
+.tabs div {
+  flex: 1;
+  padding: 0.75rem;
+  background: none;
+  font-size: 14px;
+  color: #6b7280;
+  color: #111;
+  font-weight: 500;
+}
+
+.tabs div.active {
+  color: #111;
+  font-weight: 500;
+  text-align: center;
+}
+
+.field {
+  margin-bottom: 1rem;
+}
+
+.field label {
+  display: block;
+  font-size: 13px;
+  color: #6b7280;
+  margin-bottom: 6px;
+}
+
+.field input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+/* form button[type="submit"] {
+  width: 100%;
+  padding: 10px;
+  background: #111;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  margin-top: 0.5rem;
+}
+
+form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+} */
+
+.error {
+  color: #dc2626;
+  font-size: 13px;
+  margin-top: 0.75rem;
+}
+
+.success {
+  color: #16a34a;
+  font-size: 13px;
+  margin-top: 0.75rem;
+}
+</style>
