@@ -3,46 +3,50 @@
         <header class="filter-section">
             <FiltersAndFunctionsBar
                 :transactions="transactions"
-                :categories="categories">
-              <!-- Desktop buttons -->
-  <template #actions-desktop>
-    <BouncingButton @click="setTransactionForAdd">ADD TRANSACTION</BouncingButton>
-    <BouncingButton @click="manageCategories">CATEGORIES</BouncingButton>
-    <BouncingButton @click="downloadTransactionsList">EXPORT IN .CSV</BouncingButton>
-  </template>
+                :categories="categories"
+                @add-item="setTransactionForAdd"
+                @manage-categories="manageCategories"
+                @download="downloadTransactionsList">
+                <!-- Desktop buttons -->
+                <template #actions-desktop>
+                  <BouncingButton @click="setTransactionForAdd">ADD TRANSACTION</BouncingButton>
+                  <BouncingButton @click="manageCategories">CATEGORIES</BouncingButton>
+                  <BouncingButton @click="downloadTransactionsList">EXPORT IN .CSV</BouncingButton>
+                </template>
 
-  <!-- Mobile menu items -->
-  <template #actions-mobile>
-    <v-list-item @click="setTransactionForAdd" title="Add transaction" />
-    <v-list-item @click="manageCategories" title="Manage categories" />
-    <v-list-item @click="downloadTransactionsList" title="Export in .csv" />
-  </template>
+                <!-- Mobile menu items -->
+                <template #actions-mobile>
+                  <v-list-item @click="setTransactionForAdd" title="Add transaction" />
+                  <v-list-item @click="manageCategories" title="Manage categories" />
+                  <v-list-item @click="downloadTransactionsList" title="Export in .csv" />
+                </template>
 
-  <!-- Dialogs -->
-  <template #dialogs>
-    <v-dialog v-model="categoriesDialog" width="500px" height="580px">
-      <CategoriesDialogList
-        :transactions="transactions"
-        :categories="categories"
-        @close-form="categoriesDialog = false"
-      />
-    </v-dialog>
-    <v-dialog v-model="transactionDialog" width="500px" height="580px">
-      <TransactionDialog
-        :mode="OperationType.ADD"
-        :transaction="selectedTransaction"
-        :categories="categories"
-        :currencies="currencies"
-        @close-form="transactionDialog = false"
-      />
-    </v-dialog>
-  </template>
+                <!-- Dialogs -->
+                <template #dialogs>
+                  <MyDialog v-model="categoriesDialog">
+                    <CategoriesDialogList
+                      :transactions="transactions"
+                      :categories="categories"
+                      @close-form="categoriesDialog = false"
+                    />
+                  </MyDialog> 
+                  <MyDialog v-model="transactionDialog">
+                      <TransactionDialog
+                        :mode="transactionMode"
+                        :transaction="selectedTransaction"
+                        :categories="categories"
+                        :currencies="currencies"
+                        @close-form="transactionDialog = false"
+                      />
+                  </MyDialog> 
+                </template>
 
-</FiltersAndFunctionsBar>
+          </FiltersAndFunctionsBar>
         </header>
-      
+          <v-divider></v-divider>
+
         <!-- Table -->
-        <div class="table-wrapper">
+        <div class="table-wrapper d-none d-sm-flex flex-column">
             <v-data-table-virtual
             fixed-header
             :headers="headers"
@@ -52,12 +56,35 @@
             >
             <template #item.actions="{ item, index }">
                 <div class="d-flex justify-center align-center">
-                <v-btn color="primary" variant="tonal" height="40px" width="70px" class="ma-0 mr-1" @click="updateTransaction(item)">
+                  <!-- <v-btn color="primary" variant="tonal" height="40px" width="70px" class="ma-0 mr-1" @click="updateTransaction(item)">
+                      <v-icon icon="mdi-pencil" size="large" />
+                  </v-btn> -->
+                  <!-- <MyBtn color="#555555" hover-color="#7C3AED" variant="filled" height="40px" width="70px" class="ma-0 mr-1" @click="updateTransaction(item)">
                     <v-icon icon="mdi-pencil" size="large" />
-                </v-btn>
-                <v-btn color="red-accent-2" variant="tonal" height="40px" width="70px" class="ma-0 ml-1" @click="deleteItem(index)">
-                    <v-icon icon="mdi-delete" size="large" />
-                </v-btn>
+                  </MyBtn> -->
+                  <MyBtn 
+  color="#7C3AED" 
+  variant="text" 
+  height="40px" 
+  width="70px"
+  class="ma-0 mr-1"
+  @click="updateTransaction(item)"
+>
+                    <v-icon icon="mdi-pencil" size="large" />
+</MyBtn>
+
+
+                  <ConfirmationBtn
+                    variant="delete"
+                    tooltip="Permanently delete this item"
+                    height="40px"
+                    width="70px"
+                    @delete="deleteItem(index)"
+                    :delete-duration="800">
+                    <v-icon size="large">mdi-delete</v-icon>
+                  </ConfirmationBtn>
+
+
                 </div>
             </template>
             <template #item.category="{ item }">
@@ -68,20 +95,113 @@
                 {{ new Date(item.createdAt).toLocaleDateString('cs-CZ', { year:"numeric", month:"short", day:"numeric"}) }}
             </template>
             <template #item.amount="{ item }">
-                {{ getFormattedAmount(item) }}
+                <MyChip
+                    :label="getFormattedAmount(item)"
+                    :color="item.type === TransactionType.OUTGOING ? 'red-darken-2' : 'green-darken-2'"
+                />
             </template>
 
             </v-data-table-virtual>
         </div>
-        <v-dialog v-model="transactionDialog" width="500px" height="580px">
-        <TransactionDialog
+
+        <!-- Mobile list view (visible on small screens) -->
+<div class="mobile-list d-flex d-sm-none flex-column">
+  <v-list class="pa-0">
+    <template v-for="(item, index) in computedTransactions" :key="index">
+      <v-list-item
+        class="transaction-item px-3 py-2"
+        lines="two"
+        @click="updateTransaction(item, index)"
+      >
+        <template #prepend>
+          <v-avatar 
+            :color="item.type === TransactionType.OUTGOING ? 'red-lighten-4' : 'green-lighten-4'" 
+            size="40"
+          >
+            <v-icon 
+              :color="item.type === TransactionType.OUTGOING ? 'red-darken-2' : 'green-darken-2'"
+              :icon="item.category.icon || 'mdi-cash'"
+            />
+          </v-avatar>
+        </template>
+
+        <v-list-item-title class="font-weight-medium text-truncate">
+          {{ item.category.name }}
+        </v-list-item-title>
+        
+        <v-list-item-subtitle class="text-caption">
+          {{ new Date(item.createdAt).toLocaleDateString('cs-CZ', { 
+            year: 'numeric', 
+            month: 'short', 
+            day: 'numeric' 
+          }) }}
+        </v-list-item-subtitle>
+
+        <template #append>
+          <div class="d-flex flex-column align-end" style="min-width: 100px;">
+            <span 
+              class="text-h6 font-weight-bold text-no-wrap"
+              :class="item.type === TransactionType.OUTGOING ? 'text-red-darken-2' : 'text-green-darken-2'"
+            >
+              {{ getFormattedAmount(item) }}
+            </span>
+            <v-btn
+              size="small"
+              variant="tonal"
+              color="red-accent-2"
+              class="mt-1"
+              @click.stop="deleteItem(index)"
+            >
+              <v-icon size="small">mdi-delete</v-icon>
+            </v-btn>
+          </div>
+        </template>
+      </v-list-item>
+      
+      <v-divider v-if="index < computedTransactions.length - 1" />
+    </template>
+  </v-list>
+</div>
+
+<!-- Your existing desktop table -->
+<!-- <div class="table-wrapper d-none d-sm-flex flex-column">
+</div> -->
+
+  <!-- <MyDialog v-model="transactionDialog">
+    <TransactionDialog
+      :mode="transactionMode"
+      :transaction="selectedTransaction"
+      :categories="categories"
+      :currencies="currencies"
+      @close-form="transactionDialog = false"
+    />
+  </MyDialog>  -->
+
+  <!-- <Transition name="dialog">
+      <div v-if="transactionDialog" class="dialog-backdrop" @click="transactionDialog = false">
+        <div class="dialog-content" @click.stop>
+          <TransactionDialog
             :mode="OperationType.UPDATE"
             :transaction="selectedTransaction"
             :categories="categories"
             :currencies="currencies"
             @close-form="transactionDialog = false"
-        />
-        </v-dialog>
+          />
+        </div>
+      </div>
+      </Transition> -->
+
+      <!-- <MyDialog v-model="transactionDialog">
+          <TransactionDialog
+            :mode="OperationType.ADD"
+            :transaction="selectedTransaction"
+            :categories="categories"
+            :currencies="currencies"
+            @close-form="transactionDialog = false"
+          />
+      </MyDialog>  -->
+
+      
     </section>
 </template>
 
@@ -92,7 +212,6 @@ import BouncingButton from "./BouncingButton.vue";
 import { useTransactionManager, useTransactionMutations } from "../composables/useTransactions";
 import { useCurrencies } from "../composables/useCurrencies";
 import { useGlobalStore } from "../stores/globalStore";
-import { log } from "console";
 import { filterTransactionByCurrency, filterTransactionsByDateInterval, TransactionTypeItem } from "../utils/filters";
 import { TransactionType } from "../types/TransactionType";
 import FiltersAndFunctionsBar from "./FiltersAndFunctionsBar.vue";
@@ -101,6 +220,10 @@ import { OperationType } from "./OperationType";
 import TransactionDialog from '../components/TransactionDialog.vue';
 import CategoriesDialogList from '../components/CategoriesDialogList.vue';
 import { getFormattedAmount } from "../utils/formaters";
+import ConfirmationBtn from './ConfirmationBtn.vue';
+import MyBtn from "./MyBtn.vue";
+import MyDialog from "./MyDialog.vue";
+import MyChip from "./MyChip.vue";
 
 const  { data: currencies } = useCurrencies();
 const { deleteTransaction: useDeleteTransaction } = useTransactionMutations()
@@ -138,13 +261,13 @@ const filterTo: Ref<undefined | string> = ref(undefined)
 
 // const transactionType = ref<TransactionType | 'ALL'>(store.transactionType);
 
-// const transactionMode = OperationType.UPDATE;
+const transactionMode = ref(OperationType.UPDATE);
 const transactionDialog = ref(false)
 // const selectedTransactionIndex = ref(0)
 const selectedTransaction: Ref<Transaction | Omit<Transaction, 'id'> | undefined> = ref(undefined);
 
 const updateTransaction = (transaction: Transaction, index: number) => {
-//   transactionMode.value = OperationType.UPDATE;
+  transactionMode.value = OperationType.UPDATE;
 //   selectedTransactionIndex.value = index;
   selectedTransaction.value = transaction;
   transactionDialog.value = true;
@@ -161,7 +284,7 @@ const computedTransactions = computed(() => {
       ? transactions.value
           .filter(t => filterTransactionsByDateInterval(t, filterFrom.value, filterTo.value))
           .filter(t => store.transactionType === 'ALL' || store.transactionType === t.type)
-          .filter(t => filterTransactionByCurrency(t, store.statsCurrencyFilter))
+          .filter(t => store.statsCurrencyFilter === 'ALL' || store.statsCurrencyFilter === t.currency)
       : []
 }
 );
@@ -176,6 +299,7 @@ const deleteItem = (index: number) => {
     // emits("delete-item", index);
     const transactionIdToBeDeleted = computedTransactions.value[index].id;
     if (transactionIdToBeDeleted) {
+        console.log("Deleting transaction with id:", transactionIdToBeDeleted);
         useDeleteTransaction(transactionIdToBeDeleted);
     } else {
         console.log("Transaction deletion failed. Id is undefined");
@@ -204,6 +328,7 @@ const setTransactionForAdd = () => {
       description: "",
       type: TransactionType.OUTGOING,
     }
+  transactionMode.value = OperationType.ADD;
   transactionDialog.value = true;
 }
 
@@ -222,6 +347,16 @@ const manageCategories = () => {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  border-top: 0px solid rgba(0, 0, 0, 0.08);
+}
+
+@media screen and (max-width: 200px) {
+  .table-section {
+    left: 256px;
+    /* width: calc(100% - 100px); */
+    /* left: 256px; */
+    /* width: 100%; */
+  }
 }
 
 .table-wrapper {
@@ -276,5 +411,54 @@ const manageCategories = () => {
   0% { left: -100%; }
   100% { left: 150%; }
 } */
+
+
+.mobile-list {
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+}
+
+.transaction-item {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.transaction-item:last-child {
+  border-bottom: none;
+}
+
+.dialog-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.dialog-enter-active,
+.dialog-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.dialog-enter-from,
+.dialog-leave-to {
+  opacity: 0;
+}
+
+/* Content scale + fade */
+.dialog-enter-active .dialog-content,
+.dialog-leave-active .dialog-content {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.dialog-enter-from .dialog-content,
+.dialog-leave-to .dialog-content {
+  opacity: 0;
+  transform: scale(0.95);
+}
 
 </style>
