@@ -6,14 +6,13 @@
   /* justify-content: space-between; */
   /* gap: 10px; */
   max-width: 1000px;
-  padding: 5px;
   background-color: whitesmoke;
 }
 
 .filter-section {
   flex-shrink: 0;
-  background-color: whitesmoke;
-  height: 65px;
+  /* background-color: whitesmoke; */
+  height: 56px;
 }
 
 .filter-list {

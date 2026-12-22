@@ -13,7 +13,9 @@
     @mouseup="pressed = false;"
     @mouseleave="pressed = false"
   >
-    <slot />
+    <span class="btn-content">
+      <slot />
+    </span>
   </button>
 </template>
 
@@ -70,14 +72,28 @@ const colorRgb = computed(() => {
   min-width: min-content;
   padding: 0 8px;
   white-space: nowrap;
-
 }
 
 .shimmer-btn:hover {
   filter: brightness(1.15);
+  transform: scale(1.05); /* Slight grow on hover */
 }
 
 .shimmer-btn.is-pressed {
-  transform: scale(0.95);
+  transform: scale(0.95); /* Pressed state overrides hover */
+}
+
+/* Content wrapper for independent scaling */
+.btn-content {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.shimmer-btn:hover .btn-content {
+  transform: scale(1.03); /* Content grows slightly more */
+}
+
+.shimmer-btn.is-pressed .btn-content {
+  transform: scale(1); /* Content returns to normal when pressed */
 }
 </style>
