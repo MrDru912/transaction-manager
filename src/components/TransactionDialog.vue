@@ -1,20 +1,17 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { dateToString } from "../utils/dateUtils"
 import { Category, Transaction } from "../types";
-import BouncingButton from "./BouncingButton.vue";
 import { useTransactionMutations } from "../composables/useTransactions";
 import { OperationType } from "./OperationType";
+import MyBtn from "./MyBtn.vue";
+import MyInput from "./MyInput.vue";
+import MyTextarea from "./MyTextarea.vue";
+import MySelect from "./MySelect.vue";
+import BaseFormCard from "./BaseFormCard.vue";
 
 const props = withDefaults(
   defineProps<{
-    // date?: Date;
-    // amount?: number;
-    // category?: Category;
-    // currency?: string;
-    // location?: string;
-    // organisation?: string;
-    // description?: string;
     mode: OperationType;
     currencies?: string[];
     categories?: Category[];
@@ -32,10 +29,13 @@ const emits = defineEmits<{
   (event: "close-form"): void;
 }>();
 
-// const { transactions, isLoading: transactionIsLoading } = useTransactionManager()
 const { addTransaction: useAddTransaction, updateTransaction: useUpdateTransaction } = useTransactionMutations()
 
-const transactionDate = ref(props.transaction.createdAt == undefined ? new Date().toISOString().split('T')[0] : dateToString(props.transaction.createdAt));
+const modeHeader = computed(() => {
+  return props.mode === OperationType.ADD ? "Add transaction" : "Update transaction";
+});
+
+const transactionDate = ref(props.transaction.createdAt === undefined ? new Date().toISOString().split('T')[0] : dateToString(props.transaction.createdAt));
 const transactionAmount = ref(props.transaction.amount == undefined ? 0 : props.transaction.amount);
 const transactionCategory = ref(props.transaction.category == undefined ? props.categories[0] : props.transaction.category);
 const transactionCurrency = ref(props.transaction.currency == undefined ? props.currencies[0] : props.transaction.currency);
@@ -43,12 +43,6 @@ const transactionLocation = ref(props.transaction.counterparty == undefined ? ""
 const transactionOrganisation = ref(props.transaction.counterparty == undefined ? "" : props.transaction.counterparty);
 const transactionDescription = ref(props.transaction.description == undefined ? "" : props.transaction.description);
 const transactionType = ref('OUTGOING');
-
-const amountRef = ref(null);
-const input = amountRef.value?.$el.querySelector('input');
-input?.addEventListener('input', () => {
-  input.setCustomValidity(''); // Clear custom validity on input change
-});
 
 async function sumbitTransactionForm(event) {
   console.log('sumbitTransactionForm');
@@ -77,12 +71,14 @@ async function sumbitTransactionForm(event) {
     console.log("Submitiing transaction in the form: " + JSON.stringify(transaction));
     
     if (props.mode === OperationType.ADD) {
-      console.log("Adding new transaction");
-      await useAddTransaction(transaction);
-      // emits("add-transaction", transaction);
+      console.log("Adding new transaction: " + JSON.stringify(transaction));
+      const transactionPayload = {
+        ...transaction,
+        categoryId: transaction.category.id,
+      };
+      await useAddTransaction(transactionPayload);
     } else {
       console.log("Editing transaction");
-      // emits("edit-transaction", transaction);
       await useUpdateTransaction(transaction);
     }
   emits('close-form');
@@ -91,91 +87,96 @@ async function sumbitTransactionForm(event) {
 </script>
 
 <template>
-  <form @submit="sumbitTransactionForm">
-    <div class="form-card">
-
-      <!-- Header -->
-      <div class="form-header">
-        <span v-if="mode === OperationType.ADD">Add transaction</span>
-        <span v-else>Edit transaction</span>
-      </div>
-
-      <!-- Fields -->
-<div class="form-body">
-  <div class="form-grid">
-    <v-text-field type="date" variant="solo" label="Date" color="primary" v-model="transactionDate" autofocus required/>
-    <v-select v-model="transactionType" variant="solo" label="+/-" color="primary" :items="['INCOMING', 'OUTGOING']"/>
-    <div class="form-row-2">
-      <v-text-field type="number" variant="solo" label="Amount" ref="amountRef" color="primary" v-model="transactionAmount" required min="0.01" step="0.01"/>
-      <v-select v-model="transactionCurrency" variant="solo" label="Currency" color="primary" :items="currencies"/>
-    </div>
-    <v-select v-model="transactionCategory" variant="solo" label="Category" color="primary" :items="categories" item-title="name" item-value="id" return-object/>
-    <div class="form-row-2">
-      <v-text-field variant="solo" label="Organisation" color="primary" v-model="transactionOrganisation" placeholder="Tesco"/>
-      <v-text-field variant="solo" label="Location" color="primary" v-model="transactionLocation" placeholder="Prague"/>
-    </div>
-    <v-textarea variant="solo" label="Description" color="primary" v-model="transactionDescription" placeholder="Bought meat, eggs and milk"/>
-  </div>
-  {{ transactionCategory }}
-</div>
-      <!-- Actions -->
-      <div class="form-actions">
-        <BouncingButton type="button" color="#e57373" :width="60" @click="$emit('close-form')">Cancel</BouncingButton>
-        <BouncingButton type="submit" :width="60">Save</BouncingButton>
-      </div>
-
-    </div>
+    <form @submit="sumbitTransactionForm">
+  <BaseFormCard :width="350" :height="530">
+    <template #header >
+      <slot name="header" />
+      <span style="background-color: #7C3AED30 !important; padding: 8px 12px;">
+        {{ modeHeader }}
+      </span>
+    </template>
+    <template #body>
+        <div class="form-grid">
+          <div class="form-row-2">
+            <MyInput 
+              type="date" 
+              label="Date" 
+              v-model="transactionDate" 
+              required
+            />  
+            <MyInput 
+              type="number" 
+              label="Amount" 
+              v-model="transactionAmount" 
+              required 
+              min="0.01" 
+              step="0.01"
+            />
+          </div>
+          <div class="form-row-2">
+            <MySelect 
+              v-model="transactionCurrency" 
+              label="Currency" 
+              :items="currencies"
+            />
+            <MySelect 
+              v-model="transactionType" 
+              label="+/-" 
+              :items="['INCOMING', 'OUTGOING']"
+            />
+            </div>
+          
+          <MySelect 
+            v-model="transactionCategory" 
+            label="Category"
+            :max-height="150"
+            :items="categories" 
+            item-title="name" 
+            item-value="id" 
+            return-object
+          />
+          
+          <div class="form-row-2">
+            <MyInput 
+              label="Organisation" 
+              v-model="transactionOrganisation" 
+              placeholder="Tesco"
+            />
+            <MyInput 
+              label="Location" 
+              v-model="transactionLocation" 
+              placeholder="Prague"
+            />
+          </div>
+          
+          <MyTextarea 
+            label="Description" 
+            v-model="transactionDescription" 
+            placeholder="Bought meat, eggs and milk"
+            :rows="3"
+          />
+        </div>
+    </template>
+    <template #actions>
+        <MyBtn type="button" variant="outlined" color="#e57373" :width="60" @click="$emit('close-form')">Cancel</MyBtn>
+        <MyBtn type="submit" variant="filled" color="#555555" hover-color="#7C3AED" :width="60">Save</MyBtn>
+    </template>
+  </BaseFormCard>
   </form>
 </template>
 
 <style scoped>
-.form-card {
-  background: #fff;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
-  display: flex;
-  flex-direction: column;
-}
-
-.form-body {
-  background-color: whitesmoke;
-  padding: 8px 16px;
-  overflow-y: auto;
-  max-height: 500px;
-}
-
-.form-columns {
-  display: grid;
-  grid-template-columns: 3fr 2fr; /* left col wider since it's more important */
-  gap: 0 5px;
-}
-
-.form-col {
-  display: flex;
-  flex-direction: column;
-  min-width: 0; /* prevents grid blowout */
-}
-
-.form-actions {
-  background-color: whitesmoke;
-  display: flex;
-  justify-content: end;
-  padding: 8px 16px;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
-}
 
 .form-grid {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 8px;
 }
 
 .form-row-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 16px;
 }
-
 
 </style>
