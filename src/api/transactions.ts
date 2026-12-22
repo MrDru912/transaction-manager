@@ -1,13 +1,29 @@
 import { apiClient } from './client';
 import type { Transaction } from '../types/index';
-import { tr } from 'vuetify/locale';
-import { TransactionDTO } from '../types/dto';
+import type { TransactionRequest } from '../types/dto/TransactionRequest';
+import type { TransactionDTO } from '../types/dto';
 
 const dtoToTransaction = (dto: TransactionDTO): Transaction => ({
   ...dto,
   createdAt: new Date(dto.createdAt),
 })
 
+const toTransactionRequest = (transaction: Omit<Transaction, 'id'>): TransactionRequest => {
+  const categoryId = transaction.category?.id;
+  if (categoryId == null) {
+    throw new Error('A transaction category with an ID is required.');
+  }
+
+  return {
+    createdAt: transaction.createdAt,
+    categoryId,
+    amount: transaction.amount,
+    type: transaction.type,
+    currency: transaction.currency,
+    counterParty: transaction.counterparty,
+    description: transaction.description,
+  };
+};
 
 export const transactionApi = {
 
@@ -26,14 +42,15 @@ export const transactionApi = {
 
   // POST /api/transactions
   createTransaction: async (transaction: Omit<Transaction, 'id'>): Promise<number> => {
-    const { data } = await apiClient.post<number>('/transactions', transaction);
+    const { data } = await apiClient.post<number>('/transactions', toTransactionRequest(transaction));
     return data;
   },
 
   // PUT /api/transactions/{id}
   updateTransaction: async (transaction: Transaction): Promise<void> => {
-    await apiClient.put(`/transactions/${transaction.id}`, transaction);
-  },
+    console.log('Updating transaction:', transaction);
+    await apiClient.put(`/transactions/${transaction.id}`, toTransactionRequest(transaction));
+  }, 
 
   // DELETE /api/transactions/{id}
   deleteTransaction: async (id: number): Promise<void> => {
