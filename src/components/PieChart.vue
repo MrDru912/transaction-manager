@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Transaction } from '../types';
-import { useGlobalStore } from '../stores/globalStore';
 
 
 const props = withDefaults(
@@ -13,12 +12,10 @@ const props = withDefaults(
   },
 );
 
-const store = useGlobalStore()
-
 // Compute category totals
 const categorySums = computed(() => {
   const sums: Record<string, number> = {}
-  for (const t of props.transactions.filter(t => t.currency === store.statsCurrencyFilter)) {
+  for (const t of props.transactions) {
     sums[t.category.name] = (sums[t.category.name] || 0) + t.amount
   }
   return sums

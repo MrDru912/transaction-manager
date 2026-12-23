@@ -35,5 +35,7 @@ export const filterTransactionsByType = (t: Transaction, transactionType: Transa
 }
 
 export function filterTransactionByCurrency (t: Transaction, transactionCurrency: undefined | string) {
-     return !transactionCurrency || (transactionCurrency && transactionCurrency === t.currency);
+     return !transactionCurrency
+         || transactionCurrency === 'ALL'
+         || transactionCurrency === t.currency;
 }

@@ -30,7 +30,7 @@
                               class="mx-1 filter-text-field"
                               label="Currency"
                               color="primary"
-                              :items="currencies"
+                              :items="currencyOptions"
                               @update:modelValue="transactionCurrencyUpdated"
                          />
                          <v-select
@@ -87,7 +87,7 @@
                         class="mx-1 filter-text-field"
                         label="Filter by currency"
                         color="primary"
-                        :items="currencies"
+                        :items="currencyOptions"
                         :hide-details="true"
                         @update:modelValue="transactionCurrencyUpdated"
                     />
@@ -201,6 +201,7 @@ import { useCurrencies } from '../composables/useCurrencies';
 const store = useGlobalStore();
 const  { data: currencies } = useCurrencies();
 const { transactions } = useTransactionManager()
+const currencyOptions = computed(() => ['ALL', ...(currencies.value ?? [])]);
 
 const tab = ref(null);
 
@@ -213,6 +214,10 @@ const filterTo: Ref<undefined | string> = ref(undefined)
 // const transactionType = ref(transactionTypes[0])
 function transactionTypeUpdated (newValue: string) {
     store.setTransactionType(newValue);
+}
+
+function transactionCurrencyUpdated (newValue: string) {
+    store.setCurrencyFilter(newValue);
 }
 
 const computedTransactions = computed(() => transactions.value
