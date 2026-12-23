@@ -21,7 +21,14 @@ jobs:
         run: pnpm install
 
       - name: Build
-        run: pnpm build
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+        run: |
+          if [ -z "$VITE_API_BASE_URL" ]; then
+            echo "Set the VITE_API_BASE_URL repository variable to the deployed API base URL." >&2
+            exit 1
+          fi
+          pnpm build
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
