@@ -1,5 +1,5 @@
 <template>
-  <BaseFormCard :width="300" :height="350">
+  <BaseFormCard :width="300" :height="360">
     <template #header>
         <span style="background-color: #7C3AED30 !important; padding: 8px 12px;">
             Transaction list filters
