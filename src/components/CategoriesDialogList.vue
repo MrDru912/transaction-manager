@@ -187,7 +187,6 @@ const deleteCategory = async (index: number) => {
   align-items: center;
   gap: 4px;
   padding: 6px;
-  margin-bottom: 4px;
   border-radius: 4px;
   background-color: rgba(0, 0, 0, 0.04);
 }

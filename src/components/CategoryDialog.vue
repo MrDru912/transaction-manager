@@ -4,7 +4,6 @@
       {{ formHeader }}
     </template>
     <template #body>
-      <div class="input-group">
         <MyInput 
           label="Name" 
           v-model="categoryName" 
@@ -15,7 +14,6 @@
           v-model="categoryDescription" 
           placeholder="Spends on groceries, food, drinks etc."
         />
-      </div>
     </template>
     <template #actions>
         <MyBtn type="button" variant="outlined" color="#e57373" :width="60" @click="$emit('close-form')">Cancel</MyBtn>
@@ -113,10 +111,5 @@ const closeForm = () => {
 
 <style scoped>
 
-.input-group {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
 
 </style>

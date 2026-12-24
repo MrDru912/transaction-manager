@@ -6,7 +6,7 @@
     </div>
 
     <!-- Body -->
-    <div class="form-body">
+    <div class="form-body input-group">
       <slot name="body" />
     </div>
 
@@ -91,6 +91,12 @@ const props = defineProps<{
   max-height: 500px;
   flex: 1;
   min-height: 0;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .form-actions {
