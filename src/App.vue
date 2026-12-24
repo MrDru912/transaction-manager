@@ -143,8 +143,13 @@ function logOut() {
       </div>
 
       <aside v-if="!smAndDown && !isAuthPage" class="sidebar">
-        <div style="display: flex; align-items: center; justify-content: center; padding: 8px">
-          <v-list-item align="center" class="nav-header">Finance manager</v-list-item>
+        <div class="sidebar-header">
+            <div class="brand">
+              <div class="brand-logo">
+                <v-icon size="22">mdi-wallet-outline</v-icon>
+              </div>
+              <h1 class="brand-name">Finance<br>manager</h1>
+            </div>
           <ConfirmationBtn
             tooltip="Log out"
             color="#7C3AED" 
@@ -411,4 +416,38 @@ background: linear-gradient(
 .nav-tab.active .nav-label {
   color: #7C3AED;
 }
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-logo {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  background: #7C3AED;
+  color: white;
+}
+
+.brand-name {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
 </style>
