@@ -12,8 +12,10 @@
   "dependencies": {
     "@tanstack/vue-query": "^5.92.0",
     "axios": "^1.13.2",
+    "echarts": "^6.1.0",
     "pinia": "^2.2.1",
     "vue": "^3.4.21",
+    "vue-echarts": "^8.4.0",
     "vue-router": "^4.4.2",
     "vuetify": "^3.6.14"
   },

@@ -65,8 +65,8 @@
                   <MyBtn 
   color="#7C3AED" 
   variant="text" 
-  height="30px" 
-  width="65px"
+  height="34px" 
+  width="64px"
   class="ma-0 mr-1"
   @click="updateTransaction(item)"
 >
@@ -77,8 +77,8 @@
                   <ConfirmationBtn
                     variant="delete"
                     tooltip="Permanently delete this item"
-                    height="30px"
-                    width="65px"
+                    height="34px"
+                    width="64px"
                     @delete="deleteItem(index)"
                     :delete-duration="800">
                     <v-icon size="large">mdi-delete</v-icon>
