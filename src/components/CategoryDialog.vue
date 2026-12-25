@@ -74,7 +74,17 @@ function saveCategory() {
   }
 }
 
+const validateCategory = () => {
+  if (!categoryName.value.trim()) {
+    alert('Category name cannot be empty.');
+    return false;
+  }
+  return true;
+};
+
 const addCategory = async () => {
+  if (!validateCategory()) return;
+
   const newCategory: Omit<Category, "id"> = {
     name: categoryName.value,
     description: categoryDescription.value,
@@ -84,6 +94,8 @@ const addCategory = async () => {
 }
 
 const updateCategory = async () => {
+  if (!validateCategory()) return;
+  
   const updatedCategory: Category = {
     id: props.category.id,
     name: categoryName.value,
