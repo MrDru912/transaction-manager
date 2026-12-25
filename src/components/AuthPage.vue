@@ -1,8 +1,24 @@
 <template>
   <div class="auth-container">
-    <div class="tabs">
-      <div v-if="mode === 'login'" :class="{ active: mode === 'login' }" >Login</div>
-      <div v-else :class="{ active: mode === 'register' }" >Register</div>
+    <div class="tabs" role="group" aria-label="Authentication mode">
+      <button
+        type="button"
+        :class="{ active: mode === 'login' }"
+        :aria-pressed="mode === 'login'"
+        :disabled="loading"
+        @click="switchMode('login')"
+      >
+        Login
+      </button>
+      <button
+        type="button"
+        :class="{ active: mode === 'register' }"
+        :aria-pressed="mode === 'register'"
+        :disabled="loading"
+        @click="switchMode('register')"
+      >
+        Register
+      </button>
     </div>
 
     <form @submit.prevent="submit">
@@ -27,8 +43,8 @@
               :aria-label="showPassword ? 'Hide password' : 'Show password'"
               @click="showPassword = !showPassword"
             >
-              <v-icon v-if="!showPassword" size="22">mdi-eye</v-icon>
-              <v-icon v-else size="22">mdi-eye-off</v-icon>
+              <v-icon v-if="!showPassword" size="26">mdi-eye</v-icon>
+              <v-icon v-else size="26">mdi-eye-off</v-icon>
             </button>
           </template>
         </MyInput>
@@ -38,19 +54,18 @@
           {{ loading ? 'Loading...' : mode === 'login' ? 'Login' : 'Register' }}
         </MyBtn>
       </div>
-      <div class="field">
-        <MyBtn v-if="mode === 'login'" @click="mode = 'register'" type="submit" variant="filled" color="var(--grey)" hover-color="var(--accent-color)" :width="60">Don't have an account? Register</MyBtn>
-        <MyBtn v-if="mode === 'register'" @click="mode = 'login'" type="submit" variant="filled" color="var(--grey)" hover-color="var(--accent-color)" :width="60">Already have an account? Login</MyBtn>
-      </div>
-
-      <p v-if="error" class="error">{{ error }}</p>
+      <p v-if="error" class="error" role="alert">{{ error }}</p>
+      <p v-if="isInvalidCredentials" class="register-prompt">
+        Don't have an account?
+        <button type="button" @click="switchMode('register')">Register</button>
+      </p>
       <p v-if="successMessage" class="success">{{ successMessage }}</p>
     </form>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { authApi } from '../api/auth'
 import MyBtn from '../components/MyBtn.vue'
@@ -66,6 +81,16 @@ const error = ref('')
 const successMessage = ref('')
 
 const showPassword = ref(false)
+
+const isInvalidCredentials = computed(() =>
+  mode.value === 'login' && error.value.trim().toLowerCase() === 'invalid credentials'
+)
+
+function switchMode(nextMode: 'login' | 'register') {
+  mode.value = nextMode
+  error.value = ''
+  successMessage.value = ''
+}
 
 async function submit() {
   error.value = ''
@@ -104,24 +129,28 @@ async function submit() {
 .tabs {
   display: flex;
   margin-bottom: 1.5rem;
-    background-color: var(--accent-bg-color);
-
+  background-color: var(--accent-bg-color);
 }
 
-.tabs div {
+.tabs button {
   flex: 1;
   padding: 0.75rem;
   background: none;
+  border: none;
   font-size: 14px;
   color: #6b7280;
-  color: #111;
   font-weight: 500;
+  cursor: pointer;
 }
 
-.tabs div.active {
+.tabs button.active {
   color: #111;
-  font-weight: 500;
-  text-align: center;
+  background: var(--accent-bg-color);
+  box-shadow: inset 0 -2px 0 var(--accent-color);
+}
+
+.tabs button:disabled {
+  cursor: default;
 }
 
 .field {
@@ -165,6 +194,21 @@ form button:disabled {
   color: #dc2626;
   font-size: 13px;
   margin-top: 0.75rem;
+}
+
+.register-prompt {
+  font-size: 13px;
+  margin-top: 0.5rem;
+}
+
+.register-prompt button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-color);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .success {
