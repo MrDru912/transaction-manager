@@ -89,7 +89,7 @@ const buttonStyle = computed(() => {
       console.log(hoverColorRgb.value + " " + colorRgb.value);
       
       style['--base-color'] = props.color;
-      style['--hover-bg-color'] = `rgba(${hoverColorRgb.value ?? rgb}, 0.08)`;
+      style['--hover-bg-color'] = `var(--accent-bg-color)`;
       style['--hover-color'] = props.hoverColor ?? props.color!;
       style['--pressed-bg-color'] = `rgba(${hoverColorRgb.value ?? rgb}, 0.15)`;
     }

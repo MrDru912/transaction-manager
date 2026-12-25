@@ -1,7 +1,7 @@
 <template>
   <BaseFormCard :width="300" :height="360">
     <template #header>
-        <span style="background-color: #7C3AED30 !important; padding: 8px 12px;">
+        <span style="background-color: var(--accent-bg-color) !important; padding: 8px 12px;">
             Transaction list filters
         </span>
     </template>
@@ -71,7 +71,7 @@
     </template>
     <template #actions>
         <MyBtn type="button" variant="outlined" color="#e57373" :width="60" @click="$emit('close-form')">Close</MyBtn>
-        <MyBtn type="submit" variant="filled" color="#555555" hover-color="#7C3AED" :width="60" @click="applyFilters">Apply</MyBtn>
+        <MyBtn type="submit" variant="filled" color="var(--grey)" hover-color="var(--accent-color)" :width="60" @click="applyFilters">Apply</MyBtn>
     </template>
   </BaseFormCard>
 </template>

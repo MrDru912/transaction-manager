@@ -17,7 +17,7 @@
     </template>
     <template #actions>
         <MyBtn type="button" variant="outlined" color="#e57373" :width="60" @click="$emit('close-form')">Cancel</MyBtn>
-        <MyBtn type="submit" variant="filled" color="#000" hover-color="#7C3AED" @click="saveCategory" :width="60">Save</MyBtn>
+        <MyBtn type="submit" variant="filled" color="var(--grey)" hover-color="var(--accent-color)" @click="saveCategory" :width="60">Save</MyBtn>
     </template>
   </BaseFormCard>
 </template>

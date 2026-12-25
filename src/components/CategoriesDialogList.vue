@@ -1,7 +1,7 @@
 <template>
     <BaseFormCard :width="350" :height="450">
     <template #header>
-      <span style="background-color: #7C3AED30 !important; padding: 8px 12px;">
+      <span style="background-color:var(--accent-bg-color) !important; padding: 8px 12px;">
         Manage categories
       </span>
     </template>
@@ -23,7 +23,7 @@
                   <v-icon icon="mdi-pencil" size="large" />
       </MyBtn> -->
                   <MyBtn 
-  color="#7C3AED" 
+  color="var(--accent-color)" 
   variant="text" 
   height="40px" 
   width="64px"
@@ -54,7 +54,7 @@
     </template>
     <template #actions>
       <MyBtn type="button" variant="outlined" color="#e57373" :width="60" @click="$emit('close-form')">Cancel</MyBtn>
-      <MyBtn type="button" variant="filled" color="#555555" hover-color="#7C3AED " :width="60" @click="addCategory">Add category</MyBtn>
+      <MyBtn type="button" variant="filled" color="var(--grey)" hover-color="var(--accent-color) " :width="60" @click="addCategory">Add category</MyBtn>
     </template>
   </BaseFormCard>
 

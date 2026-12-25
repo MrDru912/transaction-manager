@@ -34,13 +34,13 @@
         </MyInput>
       </div>
       <div class="field">
-        <MyBtn type="submit" :disabled="loading"  variant="filled" color="#555555" hover-color="#7C3AED" :width="60">
+        <MyBtn type="submit" :disabled="loading"  variant="filled" color="var(--grey)" hover-color="var(--accent-color)" :width="60">
           {{ loading ? 'Loading...' : mode === 'login' ? 'Login' : 'Register' }}
         </MyBtn>
       </div>
       <div class="field">
-        <MyBtn v-if="mode === 'login'" @click="mode = 'register'" type="submit" variant="filled" color="#555555" hover-color="#7C3AED" :width="60">Don't have an account? Register</MyBtn>
-        <MyBtn v-if="mode === 'register'" @click="mode = 'login'" type="submit" variant="filled" color="#555555" hover-color="#7C3AED" :width="60">Already have an account? Login</MyBtn>
+        <MyBtn v-if="mode === 'login'" @click="mode = 'register'" type="submit" variant="filled" color="var(--grey)" hover-color="var(--accent-color)" :width="60">Don't have an account? Register</MyBtn>
+        <MyBtn v-if="mode === 'register'" @click="mode = 'login'" type="submit" variant="filled" color="var(--grey)" hover-color="var(--accent-color)" :width="60">Already have an account? Login</MyBtn>
       </div>
 
       <p v-if="error" class="error">{{ error }}</p>
@@ -104,7 +104,7 @@ async function submit() {
 .tabs {
   display: flex;
   margin-bottom: 1.5rem;
-    background-color: #7C3AED30;
+    background-color: var(--accent-bg-color);
 
 }
 

@@ -6,8 +6,8 @@
       <div class="desktop-actions">
         <MyBtn
           variant="text"
-          color="#555555"
-          hover-color="#7C3AED"
+          color="var(--grey)"
+          hover-color="var(--accent-color)"
           @click="filtersDialog = true"
         >
           <v-icon size="small">mdi-filter</v-icon>
@@ -16,8 +16,8 @@
 
         <MyBtn
           variant="text"
-          color="#555555"
-          hover-color="#7C3AED"
+          color="var(--grey)"
+          hover-color="var(--accent-color)"
           @click="$emit('manage-categories')"
         >
           <v-icon size="small">mdi-tag-multiple</v-icon>
@@ -26,8 +26,8 @@
 
         <MyBtn
           variant="text"
-          color="#555555"
-          hover-color="#7C3AED"
+          color="var(--grey)"
+          hover-color="var(--accent-color)"
           @click="$emit('download')"
         >
           <v-icon size="small">mdi-download</v-icon>
@@ -36,8 +36,8 @@
 
         <MyBtn
           variant="filled"
-          color="#555555"
-          hover-color="#7C3AED"
+          color="var(--grey)"
+          hover-color="var(--accent-color)"
           @click="$emit('add-item')"
         >
           <v-icon size="small">mdi-plus</v-icon>
@@ -51,7 +51,7 @@
   <div class="controls-container d-flex d-md-none">
     <MyBtn
       variant="filled"
-      color="#7C3AED"
+      color="var(--accent-color)"
       @click="filtersDialog = true"
     >
       <v-icon size="small">mdi-filter</v-icon>
@@ -63,7 +63,7 @@
         <MyBtn
           v-bind="props"
           variant="filled"
-          color="#7C3AED"
+          color="var(--accent-color)"
         >
           <v-icon size="small">mdi-menu</v-icon>
           Manage
