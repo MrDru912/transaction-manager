@@ -164,7 +164,7 @@ function logOut() {
           <NavItem icon="mdi-chart-arc" label="Statistics" :active="route.path === '/statistics'" @click="openStatisticsView" />
 
           <v-list-item link align="center">
-            <v-switch color="primary" label="Turn on music" v-model="turnOnMusic" @click="playClickSound(); toggleMusic()" />
+            <v-switch color="var(--accent-color)" label="Turn on music" v-model="turnOnMusic" @click="playClickSound(); toggleMusic()" />
           </v-list-item>
         </div>
       </aside>    
@@ -208,7 +208,7 @@ function logOut() {
   </div>
 </nav>
 </main>
-<v-snackbar v-model="showOnline" color="primary" timeout="2000" location="top">
+<v-snackbar v-model="showOnline" color="var(--accent-color)" timeout="2000" location="top">
   ✅ You're online.
 </v-snackbar>
 <v-snackbar v-model="showOffline" color="error" timeout="2000" location="top">
