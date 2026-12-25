@@ -56,7 +56,7 @@
             <MySelect 
               v-model="typeFilter" 
               label="+/-" 
-              :items="['ALL', 'INCOMING', 'OUTGOING']"
+              :items="['All', 'INCOMING', 'OUTGOING']"
             />
             </div>          
           <!-- <MySelect 

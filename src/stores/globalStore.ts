@@ -10,7 +10,7 @@ export const useGlobalStore = defineStore('global', () => {
   // const transactionTypes = ['All', 'Outgoing', 'Incoming']
 
   const transactionTypes: TransactionTypeItem[] = [
-    { title: 'All', value: 'ALL' },
+    { title: 'All', value: 'All' },
     { title: 'Incoming', value: TransactionType.INCOMING },
     { title: 'Outgoing', value: TransactionType.OUTGOING },
   ]
@@ -18,7 +18,7 @@ export const useGlobalStore = defineStore('global', () => {
   const savedCurrencyFilter = localStorage.getItem(CURRENCY_FILTER_STORAGE_KEY)
   const legacyCurrencyFilter = localStorage.getItem('currency-filter')
   const initialCurrencyFilter = savedCurrencyFilter ?? (
-    !legacyCurrencyFilter || legacyCurrencyFilter === 'ALL'
+    !legacyCurrencyFilter || legacyCurrencyFilter === 'All'
       ? ALL_CURRENCIES_FILTER
       : legacyCurrencyFilter
   )
@@ -28,7 +28,7 @@ export const useGlobalStore = defineStore('global', () => {
   }
 
   const statsCurrencyFilter = ref(initialCurrencyFilter)
-  const transactionType: Ref<TransactionType | 'ALL'> = ref(localStorage.getItem('transaction-type') as TransactionType | 'ALL' || TransactionType.OUTGOING)
+  const transactionType: Ref<TransactionType | 'All'> = ref(localStorage.getItem('transaction-type') as TransactionType | 'All' || TransactionType.OUTGOING)
 
   function setCurrencyFilter(value: string) {
     statsCurrencyFilter.value = value
@@ -36,7 +36,7 @@ export const useGlobalStore = defineStore('global', () => {
   }
 
   function setTransactionType(value: string) {
-    transactionType.value = value as TransactionType | 'ALL'
+    transactionType.value = value as TransactionType | 'All'
     localStorage.setItem('transaction-type', value)
   }
 

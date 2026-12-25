@@ -1,7 +1,7 @@
 import { Transaction } from "../types";
 import { TransactionType } from "../types/TransactionType";
 
-export interface TransactionTypeItem {title: string, value: TransactionType | 'ALL'}
+export interface TransactionTypeItem {title: string, value: TransactionType | 'All'}
 
 export const ALL_CURRENCIES_FILTER = '__ALL_CURRENCIES__' as const;
 
@@ -23,9 +23,9 @@ export const filterTransactionsByDateInterval = (t: Transaction, filterFrom, fil
     return true;
 }
 
-export const filterTransactionsByType = (t: Transaction, transactionType: TransactionType | 'ALL') => {
+export const filterTransactionsByType = (t: Transaction, transactionType: TransactionType | 'All') => {
     switch (transactionType) {
-        case 'ALL':
+        case 'All':
             return true;
         case TransactionType.OUTGOING:
             if (t.type === TransactionType.OUTGOING) return true;

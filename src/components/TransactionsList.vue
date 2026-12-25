@@ -283,7 +283,7 @@ const computedTransactions = computed(() => {
   return transactions.value
       ? transactions.value
           .filter(t => filterTransactionsByDateInterval(t, store.filterFrom, store.filterTo))
-          .filter(t => store.transactionType === 'ALL' || store.transactionType === t.type)
+          .filter(t => store.transactionType === 'All' || store.transactionType === t.type)
           .filter(t => store.statsCurrencyFilter === ALL_CURRENCIES_FILTER || store.statsCurrencyFilter === t.currency)
       : []
 }
