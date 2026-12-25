@@ -17,8 +17,8 @@ import AuthPage from './components/AuthPage.vue';
 const router = createRouter({
     history: createWebHashHistory(),
     routes: [
-        {path: '/', redirect: '/Transactions'},
-        {path: '/auth', component: AuthPage},
+        {path: '/', redirect: '/auth'},
+        {path: '/auth', component: AuthPage, meta: { public: true}},
         {path: '/Transactions', name: 'Transactions', component: Transactions},
         {path: '/Statistics', name: 'Statistics', component: Statistics, props: (route) => ({
             categories: route.params.categories,
@@ -26,6 +26,28 @@ const router = createRouter({
           })},
         {path: '/BudgetAndGoals', name: 'BudgetAndGoals', component: BudgetAndGoals}
     ]
+})
+
+function isLoggedIn() {
+    const accessToken = localStorage.getItem('access_token');
+    // const refreshToken = localStorage.getItem('refresh_token');
+    // return accessToken && refreshToken;
+    return accessToken !== null && accessToken !== '';
+}
+
+router.afterEach((to, from) => {
+  console.log(from.fullPath, '->', to.fullPath, 'redirected from:', to.redirectedFrom?.fullPath)
+  console.trace()
+})
+
+router.beforeEach((to) => {
+  if (!to.meta.public && !isLoggedIn()) {
+    return { name: 'auth', query: { redirect: to.fullPath } }
+  }
+  if (to.name === 'auth' && isLoggedIn()) {
+    return { name: 'Transactions' }
+  }
+
 })
 
 const vuetify = createVuetify({
@@ -50,9 +72,10 @@ const vuetify = createVuetify({
     },
   })
 
-createApp(App)
-.use(vuetify)
-.use(router)
-.use(createPinia())
-.use(VueQueryPlugin)
-.mount('#app')
+const app = createApp(App)
+app.use(vuetify)
+app.use(router)
+app.use(createPinia())
+app.use(VueQueryPlugin)
+
+router.isReady().then(() => app.mount('#app'))

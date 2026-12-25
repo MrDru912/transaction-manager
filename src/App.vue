@@ -5,9 +5,6 @@ import sound from '../src/assets/music-theme.mp3'
 import sound2 from '../src/assets/music-theme-2.mp3'
 import sound3 from '../src/assets/music-theme-3.mp3'
 import clickSoundFile from '../src/assets/click4.wav'
-import Transactions from './views/TransactionsView.vue'
-import Statistics from './views/StatisticsView.vue'
-import BudgetAndGoals from './views/BudgetAndGoalsView.vue'
 import { useIsMutating, useIsFetching } from '@tanstack/vue-query';
 import NavItem from './components/NavItem.vue';
 import ConfirmationBtn from './components/ConfirmationBtn.vue';
