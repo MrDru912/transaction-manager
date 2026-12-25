@@ -27,8 +27,8 @@
               :aria-label="showPassword ? 'Hide password' : 'Show password'"
               @click="showPassword = !showPassword"
             >
-              <v-icon v-if="!showPassword" size="22">mdi-eye</v-icon>
-              <v-icon v-else size="22">mdi-eye-off</v-icon>
+              <v-icon v-if="!showPassword" size="26">mdi-eye</v-icon>
+              <v-icon v-else size="26">mdi-eye-off</v-icon>
             </button>
           </template>
         </MyInput>
