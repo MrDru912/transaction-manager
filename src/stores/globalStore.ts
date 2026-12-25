@@ -2,7 +2,9 @@ import { defineStore } from 'pinia'
 // import { Transaction } from '../interfaces/Transaction';
 import { Ref, ref } from 'vue';
 import { TransactionType } from '../types/TransactionType';
-import { TransactionTypeItem } from '../utils/filters';
+import { ALL_CURRENCIES_FILTER, TransactionTypeItem } from '../utils/filters';
+
+const CURRENCY_FILTER_STORAGE_KEY = 'currency-filter-v2'
 
 export const useGlobalStore = defineStore('global', () => {
   // const transactionTypes = ['All', 'Outgoing', 'Incoming']
@@ -13,12 +15,24 @@ export const useGlobalStore = defineStore('global', () => {
     { title: 'Outgoing', value: TransactionType.OUTGOING },
   ]
 
-  const statsCurrencyFilter = ref(localStorage.getItem('currency-filter') || 'ALL')
+  const savedCurrencyFilter = localStorage.getItem(CURRENCY_FILTER_STORAGE_KEY)
+  const legacyCurrencyFilter = localStorage.getItem('currency-filter')
+  const initialCurrencyFilter = savedCurrencyFilter ?? (
+    !legacyCurrencyFilter || legacyCurrencyFilter === 'ALL'
+      ? ALL_CURRENCIES_FILTER
+      : legacyCurrencyFilter
+  )
+
+  if (savedCurrencyFilter === null) {
+    localStorage.setItem(CURRENCY_FILTER_STORAGE_KEY, initialCurrencyFilter)
+  }
+
+  const statsCurrencyFilter = ref(initialCurrencyFilter)
   const transactionType: Ref<TransactionType | 'ALL'> = ref(localStorage.getItem('transaction-type') as TransactionType | 'ALL' || TransactionType.OUTGOING)
 
   function setCurrencyFilter(value: string) {
     statsCurrencyFilter.value = value
-    localStorage.setItem('currency-filter', value)
+    localStorage.setItem(CURRENCY_FILTER_STORAGE_KEY, value)
   }
 
   function setTransactionType(value: string) {

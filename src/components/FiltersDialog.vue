@@ -50,6 +50,8 @@
               v-model="currencyFilter" 
               label="Currency" 
               :items="currencyOptions"
+              item-title="title"
+              item-value="value"
             />
             <MySelect 
               v-model="typeFilter" 
@@ -85,6 +87,7 @@ import MyInput from "./MyInput.vue";
 import BaseFormCard from "./BaseFormCard.vue";
 import { useGlobalStore } from "../stores/globalStore";
 import { useCurrencies } from "../composables/useCurrencies";
+import { ALL_CURRENCIES_FILTER } from "../utils/filters";
 import MySelect from "./MySelect.vue";
 import MySearchSelect from "./MySearchSelect.vue";
 
@@ -94,7 +97,10 @@ const store = useGlobalStore();
 const  { data: currencies } = useCurrencies();
 
 const currencyOptions = computed(() => {
-  return ['ALL', ...(currencies.value ?? [])];
+  return [
+    { title: 'All', value: ALL_CURRENCIES_FILTER },
+    ...(currencies.value ?? []).map(currency => ({ title: currency, value: currency }))
+  ];
 })
 
 const emits = defineEmits<{

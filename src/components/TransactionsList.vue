@@ -212,7 +212,7 @@ import BouncingButton from "./BouncingButton.vue";
 import { useTransactionManager, useTransactionMutations } from "../composables/useTransactions";
 import { useCurrencies } from "../composables/useCurrencies";
 import { useGlobalStore } from "../stores/globalStore";
-import { filterTransactionByCurrency, filterTransactionsByDateInterval, TransactionTypeItem } from "../utils/filters";
+import { ALL_CURRENCIES_FILTER, filterTransactionByCurrency, filterTransactionsByDateInterval, TransactionTypeItem } from "../utils/filters";
 import { TransactionType } from "../types/TransactionType";
 import FiltersAndFunctionsBar from "./FiltersAndFunctionsBar.vue";
 import { useCategoryManager } from "../composables/useCategories";
@@ -284,7 +284,7 @@ const computedTransactions = computed(() => {
       ? transactions.value
           .filter(t => filterTransactionsByDateInterval(t, filterFrom.value, filterTo.value))
           .filter(t => store.transactionType === 'ALL' || store.transactionType === t.type)
-          .filter(t => store.statsCurrencyFilter === 'ALL' || store.statsCurrencyFilter === t.currency)
+          .filter(t => store.statsCurrencyFilter === ALL_CURRENCIES_FILTER || store.statsCurrencyFilter === t.currency)
       : []
 }
 );

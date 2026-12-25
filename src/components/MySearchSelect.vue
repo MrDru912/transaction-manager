@@ -8,7 +8,12 @@
       :class="{ 'is-open': isOpen, 'is-focused': isOpen }"
       @click="toggleDropdown"
     >
-      <input class="select-value" v-model="searchQuery" style="width: 30px;"></input>
+      <input
+        class="select-value"
+        :value="isOpen ? searchQuery : displayValue"
+        @input="updateSearchQuery"
+        style="width: 30px;"
+      />
 
       <svg class="select-icon" :class="{ 'is-open': isOpen }" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <polyline points="6 9 12 15 18 9"></polyline>
@@ -71,7 +76,7 @@ const dropdownStyle = computed(() => {
   };
 });
 
-const searchQuery = ref('ALL');
+const searchQuery = ref('');
 
 const searchFilteredItems = computed(() => {
   if (!props.items) return [];
@@ -98,16 +103,6 @@ const dropdownPosition = computed(() => {
 // Track z-index - increment on each open
 const currentZIndex = ref(1000);
 
-const displayValue = computed(() => {
-  if (!props.modelValue) return '';
-  
-  if (typeof props.modelValue === 'object' && props.itemTitle) {
-    return props.modelValue[props.itemTitle];
-  }
-  
-  return String(props.modelValue);
-});
-
 const getItemLabel = (item: any) => {
   if (typeof item === 'object' && props.itemTitle) {
     return item[props.itemTitle];
@@ -120,6 +115,15 @@ const getItemValue = (item: any) => {
     return item[props.itemValue];
   }
   return item;
+};
+
+const displayValue = computed(() => {
+  const selectedItem = props.items.find(item => getItemValue(item) === props.modelValue);
+  return selectedItem ? getItemLabel(selectedItem) : String(props.modelValue ?? '');
+});
+
+const updateSearchQuery = (event: Event) => {
+  searchQuery.value = (event.target as HTMLInputElement).value;
 };
 
 const isSelected = (item: any) => {
@@ -137,6 +141,7 @@ const isSelected = (item: any) => {
 
 const toggleDropdown = () => {
   if (!isOpen.value) {
+    searchQuery.value = '';
         // Close all other selects
     document.querySelectorAll('.select-wrapper').forEach(el => {
       if (el !== selectRef.value) {

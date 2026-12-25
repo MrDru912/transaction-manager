@@ -34,7 +34,7 @@ import PieChart from '../components/PieChart.vue'
 import TransactionsByCategories from '../components/TransactionsByCategories.vue';
 import BouncingButton from "../components/BouncingButton.vue";
 import { useGlobalStore } from '../stores/globalStore';
-import { filterTransactionByCurrency, filterTransactionsByDateInterval } from "../utils/filters";
+import { ALL_CURRENCIES_FILTER, filterTransactionByCurrency, filterTransactionsByDateInterval } from "../utils/filters";
 import { useTransactionManager } from '../composables/useTransactions';
 import { useCurrencies } from '../composables/useCurrencies';
 import CategoryPie from '../components/CategoryPie.vue';
@@ -44,7 +44,7 @@ import CashFlowChart from '../components/CashFlowChart.vue';
 const store = useGlobalStore();
 const  { data: currencies } = useCurrencies();
 const { transactions } = useTransactionManager()
-const currencyOptions = computed(() => ['ALL', ...(currencies.value ?? [])]);
+const currencyOptions = computed(() => [ALL_CURRENCIES_FILTER, ...(currencies.value ?? [])]);
 
 const tab = ref(null);
 

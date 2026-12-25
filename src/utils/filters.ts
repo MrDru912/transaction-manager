@@ -3,6 +3,8 @@ import { TransactionType } from "../types/TransactionType";
 
 export interface TransactionTypeItem {title: string, value: TransactionType | 'ALL'}
 
+export const ALL_CURRENCIES_FILTER = '__ALL_CURRENCIES__' as const;
+
 export const filterTransactionsByDateInterval = (t: Transaction, filterFrom, filterTo) => {
     const createdAtDate = new Date(t.createdAt);
     if (filterFrom && filterTo) {
@@ -36,6 +38,6 @@ export const filterTransactionsByType = (t: Transaction, transactionType: Transa
 
 export function filterTransactionByCurrency (t: Transaction, transactionCurrency: undefined | string) {
      return !transactionCurrency
-         || transactionCurrency === 'ALL'
+         || transactionCurrency === ALL_CURRENCIES_FILTER
          || transactionCurrency === t.currency;
 }
