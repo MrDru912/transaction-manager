@@ -1,3 +1,10 @@
+:root {
+    --accent-color:#7C3AED;
+    --accent-bg-color:#7C3AED1A;
+    --grey:#555555;
+    /* var(--accent-color) */
+}
+
 .controls-container {
   display: flex;
   flex-direction: row;
