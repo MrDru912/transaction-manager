@@ -4,6 +4,7 @@ import { dateToString } from "../utils/dateUtils"
 import { Category, Transaction } from "../types";
 import { useTransactionMutations } from "../composables/useTransactions";
 import { OperationType } from "./OperationType";
+import { TransactionType } from "../types/TransactionType";
 import MyBtn from "./MyBtn.vue";
 import MyInput from "./MyInput.vue";
 import MyTextarea from "./MyTextarea.vue";
@@ -43,7 +44,7 @@ const transactionCurrency = ref(props.transaction.currency == undefined ? props.
 const transactionLocation = ref(props.transaction.counterparty == undefined ? "" : props.transaction.counterparty);
 const transactionOrganisation = ref(props.transaction.counterparty == undefined ? "" : props.transaction.counterparty);
 const transactionDescription = ref(props.transaction.description == undefined ? "" : props.transaction.description);
-const transactionType = ref('OUTGOING');
+const transactionType = ref(props.transaction.type ?? TransactionType.OUTGOING);
 
 async function sumbitTransactionForm(event) {
   console.log('sumbitTransactionForm');

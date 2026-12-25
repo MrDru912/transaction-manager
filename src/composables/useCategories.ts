@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query';
 import { categoryApi } from '../api/categories';
 import { computed } from 'vue';
+import { transactionKeys } from './useTransactions';
 
 // Query Keys
 export const categoryKeys = {
@@ -60,6 +61,7 @@ export function useUpdateCategory() {
     mutationFn: categoryApi.updateCategory,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: categoryKeys.list() });
+      queryClient.invalidateQueries({ queryKey: transactionKeys.list() });
     },
   });
 }
