@@ -250,8 +250,8 @@ const emits = defineEmits<{
   (event: "download"): void;
 }>();
 
-const filterFrom: Ref<undefined | string> = ref(undefined)
-const filterTo: Ref<undefined | string> = ref(undefined)
+// const filterFrom: Ref<undefined | string> = ref(undefined)
+// const filterTo: Ref<undefined | string> = ref(undefined)
 
 // const transactionTypes: TransactionTypeItem[] = [
 //     { title: 'All', value: 'ALL' },
@@ -282,7 +282,7 @@ const computedTransactions = computed(() => {
   console.log(transactions.value?.map(t => t.type));
   return transactions.value
       ? transactions.value
-          .filter(t => filterTransactionsByDateInterval(t, filterFrom.value, filterTo.value))
+          .filter(t => filterTransactionsByDateInterval(t, store.filterFrom, store.filterTo))
           .filter(t => store.transactionType === 'ALL' || store.transactionType === t.type)
           .filter(t => store.statsCurrencyFilter === ALL_CURRENCIES_FILTER || store.statsCurrencyFilter === t.currency)
       : []

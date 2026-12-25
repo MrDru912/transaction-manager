@@ -40,7 +40,20 @@ export const useGlobalStore = defineStore('global', () => {
     localStorage.setItem('transaction-type', value)
   }
 
+  const filterFrom: Ref<undefined | string> = ref(undefined)
+  const filterTo: Ref<undefined | string> = ref(undefined)
+
+  function setDateFromFilter(value: string | undefined) {
+    filterFrom.value = value;
+    localStorage.setItem('date-from', value || '')
+  }
+
+  function setDateToFilter(value: string | undefined) {
+    filterTo.value = value;
+    localStorage.setItem('date-to', value || '')
+  }
+
   // const statsCurrencyFilter = ref("USD")
   // const transactionType: Ref<TransactionType | null> = ref(TransactionType.OUTGOING)
-    return { statsCurrencyFilter, transactionType, setTransactionType, setCurrencyFilter, transactionTypes }
+    return { filterFrom, filterTo, setDateFromFilter, setDateToFilter, statsCurrencyFilter, transactionType, setTransactionType, setCurrencyFilter, transactionTypes }
 })

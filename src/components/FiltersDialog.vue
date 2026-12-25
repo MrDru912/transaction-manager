@@ -109,12 +109,16 @@ const emits = defineEmits<{
 
 const currencyFilter = ref(store.statsCurrencyFilter);
 const typeFilter = ref(store.transactionType);
+const filterFrom = ref(store.filterFrom || undefined);
+const filterTo = ref(store.filterTo || undefined);
 
 const closeForm = () => {
   emits('close-form');
 }
 
 const applyFilters = () => {
+  store.setDateFromFilter(filterFrom.value);
+  store.setDateToFilter(filterTo.value);
   store.setCurrencyFilter(currencyFilter.value);
   store.setTransactionType(typeFilter.value);
   closeForm();
