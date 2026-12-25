@@ -1,7 +1,12 @@
 :root {
     --accent-color:#7C3AED;
     --accent-bg-color:#7C3AED1A;
-    --grey:#555555;
+    --grey:#2E2E2E;
+    --err-color:#dc2626;
+    --err-bg-color:#dc26261f;
+    --success-color:#388e3c;
+    --success-bg-color:#388e3c1f;
+
     /* var(--accent-color) */
 }
 

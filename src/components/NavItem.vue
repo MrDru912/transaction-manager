@@ -26,17 +26,17 @@ defineEmits(['click'])
   background: transparent;
   cursor: pointer;
   border-radius: 4px;
-  color: #555555;
+  color: var(--grey);
   transition: background 0.2s ease, color 0.2s ease;
 }
 
 .nav-item:hover {
-  background: rgba(124, 58, 237, 0.08);
-  color: #7C3AED;
+  background: var(--accent-bg-color);
+  color: var(--accent-color);
 }
 
 .nav-item.active {
-  color: #7C3AED;
-  background: rgba(124, 58, 237, 0.1);
+  color: var(--accent-color);
+  background: var(--accent-bg-color);
 }
 </style>

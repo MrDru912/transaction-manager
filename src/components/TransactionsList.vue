@@ -63,7 +63,7 @@
                     <v-icon icon="mdi-pencil" size="large" />
                   </MyBtn> -->
                   <MyBtn 
-  color="#7C3AED" 
+  color="var(--accent-color)" 
   variant="text" 
   height="34px" 
   width="64px"
@@ -97,7 +97,7 @@
             <template #item.amount="{ item }">
                 <MyChip
                     :label="getFormattedAmount(item)"
-                    :color="item.type === TransactionType.OUTGOING ? 'red-darken-2' : 'green-darken-2'"
+                    :color="item.type === TransactionType.OUTGOING ? 'var(--err-color)' : 'var(--success-color)'"
                 />
             </template>
 
@@ -115,11 +115,11 @@
       >
         <template #prepend>
           <v-avatar 
-            :color="item.type === TransactionType.OUTGOING ? 'red-lighten-4' : 'green-lighten-4'" 
+            :color="item.type === TransactionType.OUTGOING ? 'var(--err-bg-color)' : 'var(--success-bg-color)'" 
             size="40"
           >
             <v-icon 
-              :color="item.type === TransactionType.OUTGOING ? 'red-darken-2' : 'green-darken-2'"
+              :color="item.type === TransactionType.OUTGOING ? 'var(--err-color)' : 'var(--success-color)'"
               :icon="item.category.icon || 'mdi-cash'"
             />
           </v-avatar>
@@ -141,7 +141,7 @@
           <div class="d-flex flex-column align-end" style="min-width: 100px;">
             <span 
               class="text-h6 font-weight-bold text-no-wrap"
-              :class="item.type === TransactionType.OUTGOING ? 'text-red-darken-2' : 'text-green-darken-2'"
+              :class="item.type === TransactionType.OUTGOING ? 'var(--err-color)' : 'var(--success-color)'"
             >
               {{ getFormattedAmount(item) }}
             </span>

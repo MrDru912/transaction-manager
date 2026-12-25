@@ -50,7 +50,7 @@ const computedStyles = computed(() => ({
   width: props.width 
     ? (typeof props.width === 'number' ? `${props.width}px` : props.width)
     : 'fit-content',
-  '--btn-color': props.color ?? 'rgb(220, 38, 38)',
+  '--btn-color': props.color ?? 'var(--err-color)',
 }));
 
 const handleMouseLeave = () => {

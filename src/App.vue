@@ -149,7 +149,7 @@ function logOut() {
             </div>
           <ConfirmationBtn
             tooltip="Log out"
-            color="#7C3AED" 
+            color="var(--accent-color)" 
             height="36px" 
             width="60px"
             text="Log out?"
@@ -349,7 +349,7 @@ background: linear-gradient(
   right: 0;
   height: 64px;
   background: #111111;
-  border-top: 0.5px solid rgba(124, 58, 237, 0.25);
+  border-top: 0.5px solid var(--accent-bg-color);
   display: flex;
   z-index: 1000;
 }
@@ -377,7 +377,7 @@ background: linear-gradient(
   left: 20%;
   right: 20%;
   height: 2px;
-  background: #7C3AED;
+  background: var(--accent-color);;
   border-radius: 0 0 2px 2px;
   transform: scaleX(0);
   transition: transform 0.2s ease;
@@ -388,7 +388,7 @@ background: linear-gradient(
 }
 
 .nav-tab:active {
-  background: rgba(124, 58, 237, 0.08);
+  background: var(--accent-bg-color);
 }
 
 .nav-tab .nav-icon {
@@ -398,7 +398,7 @@ background: linear-gradient(
 }
 
 .nav-tab.active .nav-icon {
-  color: #7C3AED;
+  color: var(--accent-color);;
   transform: scale(1.1);
 }
 
@@ -406,12 +406,12 @@ background: linear-gradient(
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.03em;
-  color: #555555;
+  color: var(--grey);;
   transition: color 0.18s ease;
 }
 
 .nav-tab.active .nav-label {
-  color: #7C3AED;
+  color: var(--accent-color);;
 }
 
 .sidebar-header {
@@ -435,7 +435,7 @@ background: linear-gradient(
   flex-shrink: 0;
   width: 40px;
   height: 40px;
-  background: #7C3AED;
+  background: var(--accent-color);;
   color: white;
 }
 

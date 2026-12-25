@@ -93,7 +93,7 @@ const focused = ref(false);
   left: 0;
   right: 0;
   height: 2px;
-  background-color: #1976d2;
+  background-color: var(--accent-color);
   transform: scaleX(0);
   transition: transform 0.2s ease;
 }
