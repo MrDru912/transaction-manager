@@ -1,21 +1,27 @@
 <template>
   <div class="input-wrapper">
     <label v-if="label" class="input-label">{{ label }}</label>
-    <input
-      v-bind="$attrs"
-      :type="type"
-      :value="modelValue"
-      :placeholder="placeholder"
-      :required="required"
-      :disabled="disabled"
-      :min="min"
-      :max="max"
-      :step="step"
-      class="input-field"
-      @input="$emit('update:modelValue', ($event.target as HTMLInputElement).value)"
-      @focus="focused = true"
-      @blur="focused = false"
-    />
+    <div class="input-control">
+      <input
+        v-bind="$attrs"
+        :type="type"
+        :value="modelValue"
+        :placeholder="placeholder"
+        :required="required"
+        :disabled="disabled"
+        :min="min"
+        :max="max"
+        :step="step"
+        class="input-field"
+        :class="{ 'has-append': $slots.append }"
+        @input="$emit('update:modelValue', ($event.target as HTMLInputElement).value)"
+        @focus="focused = true"
+        @blur="focused = false"
+      />
+      <div v-if="$slots.append" class="input-append">
+        <slot name="append" />
+      </div>
+    </div>
     <div class="input-underline" :class="{ 'is-focused': focused }"></div>
   </div>
 </template>
@@ -25,7 +31,7 @@ import { ref } from 'vue';
 
 defineProps<{
   modelValue?: string | number;
-  type?: 'text' | 'number' | 'date';
+  type?: 'text' | 'number' | 'date' | 'email' | 'password';
   label?: string;
   placeholder?: string;
   required?: boolean;
@@ -61,6 +67,12 @@ const focused = ref(false);
   transition: color 0.2s ease;
 }
 
+.input-control {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
 .input-field {
   background: transparent;
   border: none;
@@ -73,6 +85,19 @@ const focused = ref(false);
   width: 100%; /* ADD THIS */
   min-width: 0; /* ADD THIS */
   box-sizing: border-box; /* ADD THIS */
+}
+
+.input-field.has-append {
+  padding-right: 36px;
+}
+
+.input-append {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
 }
 
 .input-field::placeholder {

@@ -14,7 +14,24 @@
       <div class="field">
         <label>Password</label>
         <!-- <input v-model="password" type="password" placeholder="••••••••" required /> -->
-        <MyInput v-model="password" type="password" placeholder="••••••••" required />
+        <MyInput
+          v-model="password"
+          :type="showPassword ? 'text' : 'password'"
+          placeholder="your password"
+          required
+        >
+          <template #append>
+            <button
+              class="password-toggle"
+              type="button"
+              :aria-label="showPassword ? 'Hide password' : 'Show password'"
+              @click="showPassword = !showPassword"
+            >
+              <v-icon v-if="!showPassword" size="22">mdi-eye</v-icon>
+              <v-icon v-else size="22">mdi-eye-off</v-icon>
+            </button>
+          </template>
+        </MyInput>
       </div>
       <div class="field">
         <MyBtn type="submit" :disabled="loading"  variant="filled" color="#555555" hover-color="#7C3AED" :width="60">
@@ -47,6 +64,8 @@ const password = ref('')
 const loading = ref(false)
 const error = ref('')
 const successMessage = ref('')
+
+const showPassword = ref(false)
 
 async function submit() {
   error.value = ''
@@ -153,4 +172,16 @@ form button:disabled {
   font-size: 13px;
   margin-top: 0.75rem;
 }
+
+.password-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  background: none;
+  border: none;
+  color: #555;
+  cursor: pointer;
+}
+
 </style>
