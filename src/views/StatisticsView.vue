@@ -66,7 +66,7 @@ function transactionCurrencyUpdated (newValue: string) {
 const computedTransactions = computed(() => transactions.value
     ? transactions.value
         .filter(t => filterTransactionsByDateInterval(t, filterFrom.value, filterTo.value))
-        .filter(t => store.transactionType === 'ALL' || store.transactionType === t.type)
+        .filter(t => store.transactionType === 'All' || store.transactionType === t.type)
         .filter(t => filterTransactionByCurrency(t, store.statsCurrencyFilter))
     : []
 );
