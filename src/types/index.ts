@@ -14,5 +14,6 @@ export interface Transaction {
   type: TransactionType;
   currency: string;
   counterparty?: string;
+  location?: string;
   description: string;
 }

@@ -7,6 +7,7 @@ export interface TransactionDTO {
   amount: number;
   type: string;
   currency: string;
-  counterparty?: string;
+  counterParty?: string;
+  location?: string;
   description: string;
 }

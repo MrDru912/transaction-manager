@@ -3,9 +3,10 @@ import type { Transaction } from '../types/index';
 import type { TransactionRequest } from '../types/dto/TransactionRequest';
 import type { TransactionDTO } from '../types/dto';
 
-const dtoToTransaction = (dto: TransactionDTO): Transaction => ({
+const dtoToTransaction = ({ createdAt, counterParty, ...dto }: TransactionDTO): Transaction => ({
   ...dto,
-  createdAt: new Date(dto.createdAt),
+  createdAt: new Date(createdAt),
+  counterparty: counterParty,
 })
 
 const toTransactionRequest = (transaction: Omit<Transaction, 'id'>): TransactionRequest => {
@@ -21,6 +22,7 @@ const toTransactionRequest = (transaction: Omit<Transaction, 'id'>): Transaction
     type: transaction.type,
     currency: transaction.currency,
     counterParty: transaction.counterparty,
+    location: transaction.location,
     description: transaction.description,
   };
 };

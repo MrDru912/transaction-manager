@@ -7,5 +7,6 @@ export interface TransactionRequest {
   type: TransactionType;
   currency: string;
   counterParty?: string;
+  location?: string;
   description: string;
 }

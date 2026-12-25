@@ -55,17 +55,17 @@ async function sumbitTransactionForm(event) {
       alert('Date cannot be in the future.');
       return;
     }
-    
+    console.log("Transaction location: " + transactionLocation.value);
     const transaction: Transaction = {
       id: props.mode === OperationType.ADD ? undefined : props.transaction.id,
       createdAt: new Date(Date.parse(transactionDate.value)),
       amount: Number(transactionAmount.value),
       currency: transactionCurrency.value,
-      organisation: transactionOrganisation.value,
+      counterparty: transactionOrganisation.value,
       location: transactionLocation.value,
       category: transactionCategory.value,
       description: transactionDescription.value,
-      type: transactionType.value,
+      type: transactionType.value
     }
     transaction.createdAt.setHours(0, 0, 0, 0);
   
