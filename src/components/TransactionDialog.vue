@@ -8,6 +8,7 @@ import MyBtn from "./MyBtn.vue";
 import MyInput from "./MyInput.vue";
 import MyTextarea from "./MyTextarea.vue";
 import MySelect from "./MySelect.vue";
+import MySearchSelect from "./MySearchSelect.vue";
 import BaseFormCard from "./BaseFormCard.vue";
 
 const props = withDefaults(
@@ -114,7 +115,7 @@ async function sumbitTransactionForm(event) {
             />
           </div>
           <div class="form-row-2">
-            <MySelect 
+            <MySearchSelect 
               v-model="transactionCurrency" 
               label="Currency" 
               :items="currencies"
