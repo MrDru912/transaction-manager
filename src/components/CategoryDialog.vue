@@ -1,5 +1,5 @@
 <template>
-  <BaseFormCard :width="250" :height="270">
+  <BaseFormCard :width="250" :height="278">
     <template #header>
       {{ formHeader }}
     </template>
