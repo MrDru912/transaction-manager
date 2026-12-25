@@ -3,15 +3,16 @@
     <label v-if="label" class="select-label">{{ label }}</label>
     
     <div
-      type="button"
       class="select-trigger"
       :class="{ 'is-open': isOpen, 'is-focused': isOpen }"
       @click="toggleDropdown"
     >
       <input
         class="select-value"
-        :value="isOpen ? searchQuery : displayValue"
+        ref="searchInput"
+        :value="isOpen && searchQuery !== null ? searchQuery : displayValue"
         @input="updateSearchQuery"
+        @click.stop="openDropdown"
         style="width: 30px;"
       />
 
@@ -45,8 +46,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue';
-import MyInput from '../components/MyInput.vue'
+import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue';
 
 const props = withDefaults(defineProps<{
   modelValue: any;
@@ -63,6 +63,7 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits(['update:modelValue']);
 
 const selectRef = ref<HTMLElement | null>(null);
+const searchInput = ref<HTMLInputElement | null>(null);
 const isOpen = ref(false);
 let globalZIndex = 1000; // Track global z-index
 
@@ -76,14 +77,15 @@ const dropdownStyle = computed(() => {
   };
 });
 
-const searchQuery = ref('');
+const searchQuery = ref<string | null>(null);
 
 const searchFilteredItems = computed(() => {
   if (!props.items) return [];
-  if (!searchQuery.value || searchQuery.value === 'ALL') return props.items;
+  const query = searchQuery.value?.trim().toLowerCase();
+  if (!query) return props.items;
   return props.items.filter(item => {
     const label = getItemLabel(item).toLowerCase();
-    return label.includes(searchQuery.value.toLowerCase());
+    return label.includes(query);
   });
 });
 
@@ -139,10 +141,9 @@ const isSelected = (item: any) => {
   return itemVal === currentVal;
 };
 
-const toggleDropdown = () => {
+const openDropdown = () => {
   if (!isOpen.value) {
-    searchQuery.value = '';
-        // Close all other selects
+    searchQuery.value = null;
     document.querySelectorAll('.select-wrapper').forEach(el => {
       if (el !== selectRef.value) {
         const trigger = el.querySelector('.select-trigger') as HTMLButtonElement;
@@ -154,8 +155,21 @@ const toggleDropdown = () => {
 
     globalZIndex += 10; // Increment z-index for new dropdown
     currentZIndex.value = globalZIndex;
+    isOpen.value = true;
+    nextTick(() => {
+      searchInput.value?.focus();
+      searchInput.value?.select();
+    });
   }
-  isOpen.value = !isOpen.value;
+};
+
+const toggleDropdown = () => {
+  if (isOpen.value) {
+    isOpen.value = false;
+    searchQuery.value = null;
+  } else {
+    openDropdown();
+  }
 };
 
 const selectItem = (item: any) => {
@@ -165,11 +179,13 @@ const selectItem = (item: any) => {
     emit('update:modelValue', getItemValue(item));
   }
   isOpen.value = false;
+  searchQuery.value = null;
 };
 
 const handleClickOutside = (event: MouseEvent) => {
   if (selectRef.value && !selectRef.value.contains(event.target as Node)) {
     isOpen.value = false;
+    searchQuery.value = null;
   }
 };
 
@@ -222,6 +238,17 @@ onUnmounted(() => {
 
 .select-value {
   flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  appearance: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
 }
 
 .select-icon {
