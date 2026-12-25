@@ -26,7 +26,7 @@ export const authApi = {
     // POST /api/auth/logout
   logout: async (): Promise<void> => {
     await apiClient.post<void>('auth/logout');
-    localStorage.setItem('access_token', String(null))
-    localStorage.setItem('refresh_token', String(null))
+    localStorage.setItem('access_token', String(''))
+    localStorage.setItem('refresh_token', String(''))
   },
 } 

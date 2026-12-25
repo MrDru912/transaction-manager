@@ -18,13 +18,13 @@ const router = createRouter({
     history: createWebHashHistory(),
     routes: [
         {path: '/', redirect: '/auth'},
-        {path: '/auth', component: AuthPage, meta: { public: true}},
-        {path: '/Transactions', name: 'Transactions', component: Transactions},
-        {path: '/Statistics', name: 'Statistics', component: Statistics, props: (route) => ({
+        {path: '/auth', name: 'auth', component: AuthPage, meta: { public: true}},
+        {path: '/transactions', name: 'Transactions', component: Transactions},
+        {path: '/statistics', name: 'Statistics', component: Statistics, props: (route) => ({
             categories: route.params.categories,
             transactions: route.params.transactions
           })},
-        {path: '/BudgetAndGoals', name: 'BudgetAndGoals', component: BudgetAndGoals}
+        {path: '/budget-and-goals', name: 'BudgetAndGoals', component: BudgetAndGoals}
     ]
 })
 
