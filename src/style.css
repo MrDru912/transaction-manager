@@ -21,11 +21,6 @@
   background-color: whitesmoke;
 }
 
-.filter-section {
-  flex-shrink: 0;
-  /* background-color: whitesmoke; */
-  height: 56px;
-}
 
 .filter-list {
   padding: 8px 0px;

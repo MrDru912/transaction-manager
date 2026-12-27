@@ -57,6 +57,10 @@ const hoverColorRgb = computed(() => {
 });
 
 const darkenColor = (hex: string, percent: number = 15): string => {
+  if (hex.startsWith('var(')) {
+    return `color-mix(in srgb, ${hex} ${100 - percent}%, black)`;
+  }
+
   const rgb = hex.replace('#', '');
   const r = parseInt(rgb.substring(0, 2), 16);
   const g = parseInt(rgb.substring(2, 4), 16);
@@ -214,6 +218,7 @@ const handleMouseLeave = () => {
 
 .variant-filled:hover {
   background-color: var(--hover-bg-color, rgba(0, 0, 0, 0.95)) !important;
+  color: white !important;
   transform: scale(1.04);
 }
 

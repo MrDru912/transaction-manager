@@ -1,6 +1,6 @@
 <!-- FilterControls.vue -->
 <template>
-  <v-row no-gutters style="height: 100%;">
+  <v-row no-gutters>
     <!-- Desktop -->
     <div class="controls-container d-none d-md-flex">
       <div class="desktop-actions">
@@ -48,32 +48,36 @@
   </v-row>
 
   <!-- Mobile -->
-  <div class="controls-container d-flex d-md-none">
-    <MyBtn
-      variant="filled"
-      color="var(--accent-color)"
-      @click="filtersDialog = true"
-    >
-      <v-icon size="small">mdi-filter</v-icon>
-      Filters
-    </MyBtn>
+  <Teleport to="#mobile-actions" defer>
+    <div class="mobile-action-buttons">
+      <MyBtn
+        variant="filled"
+        color="var(--accent-color)"
+        hover-color="var(--accent-color)"
+        @click="filtersDialog = true"
+      >
+        <v-icon size="small">mdi-filter</v-icon>
+        Filters
+      </MyBtn>
 
-    <v-menu>
-      <template #activator="{ props }">
-        <MyBtn
-          v-bind="props"
-          variant="filled"
-          color="var(--accent-color)"
-        >
-          <v-icon size="small">mdi-menu</v-icon>
-          Manage
-        </MyBtn>
-      </template>
-      <v-list>
-        <slot name="actions-mobile" />
-      </v-list>
-    </v-menu>
-  </div>
+      <v-menu>
+        <template #activator="{ props }">
+          <MyBtn
+            v-bind="props"
+            variant="filled"
+            color="var(--accent-color)"
+            hover-color="var(--accent-color)"
+          >
+            <v-icon size="small">mdi-menu</v-icon>
+            Manage
+          </MyBtn>
+        </template>
+        <v-list>
+          <slot name="actions-mobile" />
+        </v-list>
+      </v-menu>
+    </div>
+  </Teleport>
 
   <!-- Dialogs injected by parent -->
   <slot name="dialogs" />
@@ -118,6 +122,14 @@ const emits = defineEmits<{
 
 const filtersDialog = ref(false);
 </script>
+
+<style scoped>
+.mobile-action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+</style>
 
 <style scoped>
 .controls-container {

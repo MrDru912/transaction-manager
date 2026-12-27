@@ -1,6 +1,6 @@
 <template>
      <section class="w-100 h-100">
-        <header class="filter-section">
+        <header>
              <v-row no-gutters>
                 </v-row>
           </header>

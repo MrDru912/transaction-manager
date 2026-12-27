@@ -134,10 +134,67 @@ function logOut() {
 
 <template>
   <v-app>
-   <main class="app-layout">    
-      <div class="content">
-        <RouterView />
+   <main class="app-layout">
+    <nav v-if="smAndDown && !isAuthPage" class="mobile-app-nav">
+      <div class="mobile-brand-bar">
+        <div class="brand-logo">
+          <v-icon size="20">mdi-wallet-outline</v-icon>
+        </div>
+        <span class="mobile-brand-name">Finance manager</span>
       </div>
+      <div class="mobile-bottom-nav">
+        <div class="mobile-action-bar">
+          <div id="mobile-actions"></div>
+          <ConfirmationBtn
+            tooltip="Log out"
+            color="var(--accent-color)"
+            height="36px"
+            width="52px"
+            text="Log out?"
+            @delete="logOut()"
+          >
+            <v-icon size="small">mdi-logout</v-icon>
+          </ConfirmationBtn>
+        </div>
+        <div class="mobile-nav-tabs">
+          <button
+            class="nav-tab"
+            :class="{ active: route.path === '/transactions' }"
+            @click="openTransactionsView"
+          >
+            <v-icon class="nav-icon">mdi-table-large</v-icon>
+            <span class="nav-label">Transactions</span>
+          </button>
+          <button
+            class="nav-tab"
+            :class="{ active: route.path === '/statistics' }"
+            @click="openStatisticsView"
+          >
+            <v-icon class="nav-icon">mdi-chart-arc</v-icon>
+            <span class="nav-label">Statistics</span>
+          </button>
+          <button
+            class="nav-tab"
+            :class="{ active: route.path === '/budget-and-goals' }"
+            @click="router.push('/budget-and-goals')"
+          >
+            <v-icon class="nav-icon">mdi-currency-usd</v-icon>
+            <span class="nav-label">Budget</span>
+          </button>
+          <button
+            class="nav-tab"
+            :class="{ active: route.path === '/settings' }"
+            @click="router.push('/settings')"
+          >
+            <v-icon class="nav-icon">mdi-cog</v-icon>
+            <span class="nav-label">Settings</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+    <div class="content" :class="{ 'has-mobile-brand-bar': smAndDown && !isAuthPage }">
+      <RouterView />
+    </div>
 
       <aside v-if="!smAndDown && !isAuthPage" class="sidebar">
         <div class="sidebar-header">
@@ -167,47 +224,8 @@ function logOut() {
             <v-switch color="var(--accent-color)" label="Turn on music" v-model="turnOnMusic" @click="playClickSound(); toggleMusic()" />
           </v-list-item>
         </div>
-      </aside>    
-    <nav v-if="smAndDown && !isAuthPage">
-      <div class="mobile-bottom-nav">
-    <button
-      class="nav-tab"
-      :class="{ active: route.path === '/transactions' }"
-      @click="openTransactionsView"
-    >
-      <v-icon class="nav-icon">mdi-table-large</v-icon>
-      <span class="nav-label">Transactions</span>
-    </button>
-
-    <button
-      class="nav-tab"
-      :class="{ active: route.path === '/statistics' }"
-      @click="openStatisticsView"
-    >
-      <v-icon class="nav-icon">mdi-chart-arc</v-icon>
-      <span class="nav-label">Statistics</span>
-    </button>
-
-    <button
-      class="nav-tab"
-      :class="{ active: route.path === '/budget-and-goals' }"
-      @click="router.push('/budget-and-goals')"
-    >
-      <v-icon class="nav-icon">mdi-currency-usd</v-icon>
-      <span class="nav-label">Budget</span>
-    </button>
-
-    <button
-      class="nav-tab"
-      :class="{ active: route.path === '/settings' }"
-      @click="router.push('/settings')"
-    >
-      <v-icon class="nav-icon">mdi-cog</v-icon>
-      <span class="nav-label">Settings</span>
-    </button>
-  </div>
-</nav>
-</main>
+      </aside>
+   </main>
 <v-snackbar v-model="showOnline" color="var(--accent-color)" timeout="2000" location="top">
   ✅ You're online.
 </v-snackbar>
@@ -240,6 +258,23 @@ function logOut() {
     transform: translateX(-256px);
     transition: transform 0.25s ease;
   }
+}
+
+.content.has-mobile-brand-bar {
+  box-sizing: border-box;
+  padding-top: 42px;
+}
+
+.mobile-app-nav {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.mobile-app-nav .mobile-brand-bar,
+.mobile-app-nav .mobile-bottom-nav {
+  pointer-events: auto;
 }
 
 /* 
@@ -347,11 +382,55 @@ background: linear-gradient(
   bottom: 0;
   left: 0;
   right: 0;
-  height: 64px;
-  background: #111111;
+  height: calc(112px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--accent-bg-color);
   border-top: 0.5px solid var(--accent-bg-color);
   display: flex;
-  z-index: 1000;
+  flex-direction: column;
+  z-index: 20;
+}
+
+.mobile-brand-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 12px;
+  box-sizing: border-box;
+  background: var(--accent-bg-color);
+  z-index: 20;
+}
+
+.mobile-brand-bar .brand-logo {
+  width: 32px;
+  height: 32px;
+}
+
+.mobile-brand-name {
+  color: var(--grey);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mobile-action-bar {
+  height: 48px;
+  flex: 0 0 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 12px;
+  box-sizing: border-box;
+}
+
+.mobile-nav-tabs {
+  height: 64px;
+  display: flex;
 }
 
 .nav-tab {
@@ -368,6 +447,22 @@ background: linear-gradient(
   transition: background 0.18s ease;
   -webkit-tap-highlight-color: transparent;
   padding: 0;
+  color: var(--grey);
+  appearance: none;
+}
+
+.nav-tab:hover,
+.nav-tab:focus-visible {
+  background-color: transparent;
+}
+
+.nav-tab:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: -2px;
+}
+
+.nav-tab:active {
+  background-color: var(--accent-bg-color);
 }
 
 .nav-tab::before {
@@ -393,7 +488,7 @@ background: linear-gradient(
 
 .nav-tab .nav-icon {
   font-size: 22px !important;
-  color: rgb(255, 255, 255);
+  color: var(--grey);;
   transition: color 0.18s ease, transform 0.15s ease;
 }
 
