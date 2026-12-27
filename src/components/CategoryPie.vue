@@ -5,7 +5,7 @@ import BaseChart from './BaseChart.vue'
 const props = withDefaults(
   defineProps<{ data: { name: string; value: number }[]; colors?: string[] }>(),
   { colors: () => ['#f94144', '#f3722c', '#FFC300', '#8e44ad',
-  '#43aa8b', '#577590', '#90be6d', '#277da1',
+  '#43aa8b', '#90be6d', '#277da1',
   '#DAF7A6', '#f8961e', '#FF5733', '#900C3F',
   '#ffe933', '#76d7c4', '#ca6f1e', '#b2babb', '#f5b7b1', '#a9cce3',
   '#f5b7b1', ] },

@@ -54,7 +54,9 @@
           {{ loading ? 'Loading...' : mode === 'login' ? 'Login' : 'Register' }}
         </MyBtn>
       </div>
-      <p v-if="error" class="error" role="alert">{{ error }}</p>
+      <p v-if="errors.length" class="error" role="alert">
+        <div v-for="error in errors" :key="error">{{ error }}</div>
+      </p>
       <p v-if="isInvalidCredentials" class="register-prompt">
         Don't have an account?
         <button type="button" @click="switchMode('register')">Register</button>
@@ -65,7 +67,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, Ref, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { authApi } from '../api/auth'
 import MyBtn from '../components/MyBtn.vue'
@@ -77,40 +79,71 @@ const mode = ref<'login' | 'register'>('login')
 const email = ref('')
 const password = ref('')
 const loading = ref(false)
-const error = ref('')
+const errors: Ref<string[]>= ref([])
 const successMessage = ref('')
 
 const showPassword = ref(false)
 
 const isInvalidCredentials = computed(() =>
-  mode.value === 'login' && error.value.trim().toLowerCase() === 'invalid credentials'
+  mode.value === 'login' && errors.value.some((e) => e.trim().toLowerCase() === 'invalid credentials')
 )
 
 function switchMode(nextMode: 'login' | 'register') {
   mode.value = nextMode
-  error.value = ''
+  errors.value = []
   successMessage.value = ''
 }
 
+function validateEmail(email: string, errors: string[]): boolean {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  if (!emailRegex.test(email)) {
+    errors.push('Please enter a valid email address.')
+    return false
+  }
+  return true
+}
+
+function validatePasswordOnRegister(password: string, errors: string[]): boolean {
+  let passwordIsValid = true
+  if (password.length < 6) {
+    errors.push('Password must be at least 6 characters long.')
+    passwordIsValid = false
+  }
+  const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/
+  if (!passwordRegex.test(password)) {
+    errors.push('Password must contain at least one uppercase letter, one lowercase letter, and one number.')
+    passwordIsValid = false
+  }
+  return passwordIsValid
+}
+
 async function submit() {
-  error.value = ''
+  errors.value = []
   successMessage.value = ''
   loading.value = true
 
   try {
+    if (!validateEmail(email.value, errors.value))
+    {
+      return
+    }
+
     if (mode.value === 'login') {
       const response = await authApi.login({ email: email.value, password: password.value })
       localStorage.setItem('access_token', response.accessToken)
       localStorage.setItem('refresh_token', response.refreshToken)
       await router.push('/transactions')
     } else {
+      if (!validatePasswordOnRegister(password.value, errors.value)) {
+        return
+      }
       const response = await authApi.register({ email: email.value, password: password.value })
       localStorage.setItem('access_token', response.accessToken)
       localStorage.setItem('refresh_token', response.refreshToken)
       await router.push('/transactions')
     }
   } catch (e: any) {
-    error.value = e.response?.data?.message ?? 'Something went wrong'
+    errors.value.push(e.response?.data?.message ?? 'Something went wrong')
   } finally {
     loading.value = false
   }
