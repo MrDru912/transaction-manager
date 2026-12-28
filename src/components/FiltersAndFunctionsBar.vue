@@ -48,36 +48,34 @@
   </v-row>
 
   <!-- Mobile -->
-  <Teleport to="#mobile-actions" defer>
-    <div class="mobile-action-buttons">
-      <MyBtn
-        variant="filled"
-        color="var(--accent-color)"
-        hover-color="var(--accent-color)"
-        @click="filtersDialog = true"
-      >
-        <v-icon size="small">mdi-filter</v-icon>
-        Filters
-      </MyBtn>
+  <div class="mobile-action-buttons">
+    <MyBtn
+      variant="filled"
+      color="var(--accent-color)"
+      hover-color="var(--accent-color)"
+      @click="filtersDialog = true"
+    >
+      <v-icon size="small">mdi-filter</v-icon>
+      Filters
+    </MyBtn>
 
-      <v-menu>
-        <template #activator="{ props }">
-          <MyBtn
-            v-bind="props"
-            variant="filled"
-            color="var(--accent-color)"
-            hover-color="var(--accent-color)"
-          >
-            <v-icon size="small">mdi-menu</v-icon>
-            Manage
-          </MyBtn>
-        </template>
-        <v-list>
-          <slot name="actions-mobile" />
-        </v-list>
-      </v-menu>
-    </div>
-  </Teleport>
+    <v-menu>
+      <template #activator="{ props }">
+        <MyBtn
+          v-bind="props"
+          variant="filled"
+          color="var(--accent-color)"
+          hover-color="var(--accent-color)"
+        >
+          <v-icon size="small">mdi-menu</v-icon>
+          Manage
+        </MyBtn>
+      </template>
+      <v-list>
+        <slot name="actions-mobile" />
+      </v-list>
+    </v-menu>
+  </div>
 
   <!-- Dialogs injected by parent -->
   <slot name="dialogs" />
@@ -91,7 +89,7 @@
 
 <script setup lang="ts">
 import { Ref, ref } from "vue";
-import { Category, Transaction } from "../types";
+import { Transaction } from "../types";
 import { useCurrencies } from "../composables/useCurrencies";
 import { useGlobalStore } from "../stores/globalStore";
 import MyBtn from "./MyBtn.vue";
@@ -100,17 +98,6 @@ import MyDialog from "./MyDialog.vue";
 
 const { data: currencies } = useCurrencies();
 const store = useGlobalStore();
-
-const props = withDefaults(
-  defineProps<{
-    transactions?: Transaction[];
-    categories?: Category[];
-  }>(),
-  {
-    transactions: () => [],
-    categories: () => [],
-  },
-);
 
 const emits = defineEmits<{
   (event: "add-item"): void;
@@ -125,9 +112,21 @@ const filtersDialog = ref(false);
 
 <style scoped>
 .mobile-action-buttons {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .mobile-action-buttons {
+    position: fixed;
+    left: 12px;
+    bottom: calc(64px + env(safe-area-inset-bottom));
+    z-index: 30;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: auto;
+  }
 }
 </style>
 

@@ -41,8 +41,8 @@ const transactionDate = ref(props.transaction.createdAt === undefined ? new Date
 const transactionAmount = ref(props.transaction.amount == undefined ? 0 : props.transaction.amount);
 const transactionCategory = ref(props.transaction.category == undefined ? props.categories[0] : props.transaction.category);
 const transactionCurrency = ref(props.transaction.currency == undefined ? props.currencies[0] : props.transaction.currency);
-const transactionLocation = ref(props.transaction.counterparty == undefined ? "" : props.transaction.counterparty);
-const transactionOrganisation = ref(props.transaction.counterparty == undefined ? "" : props.transaction.counterparty);
+const transactionLocation = ref(props.transaction.location == undefined ? "" : props.transaction.location);
+const transactionCounterparty = ref(props.transaction.counterparty == undefined ? "" : props.transaction.counterparty);
 const transactionDescription = ref(props.transaction.description == undefined ? "" : props.transaction.description);
 const transactionType = ref(props.transaction.type ?? TransactionType.OUTGOING);
 
@@ -62,7 +62,7 @@ async function sumbitTransactionForm(event) {
       createdAt: new Date(Date.parse(transactionDate.value)),
       amount: Number(transactionAmount.value),
       currency: transactionCurrency.value,
-      counterparty: transactionOrganisation.value,
+      counterparty: transactionCounterparty.value,
       location: transactionLocation.value,
       category: transactionCategory.value,
       description: transactionDescription.value,
@@ -140,8 +140,8 @@ async function sumbitTransactionForm(event) {
           
           <div class="form-row-2">
             <MyInput 
-              label="Organisation" 
-              v-model="transactionOrganisation" 
+              label="Counterparty" 
+              v-model="transactionCounterparty" 
               placeholder="Tesco"
             />
             <MyInput 

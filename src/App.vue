@@ -137,24 +137,25 @@ function logOut() {
    <main class="app-layout">
     <nav v-if="smAndDown && !isAuthPage" class="mobile-app-nav">
       <div class="mobile-brand-bar">
-        <div class="brand-logo">
-          <v-icon size="20">mdi-wallet-outline</v-icon>
+        <div class="mobile-brand">
+          <div class="brand-logo">
+            <v-icon size="20">mdi-wallet-outline</v-icon>
+          </div>
+          <span class="mobile-brand-name">Finance manager</span>
         </div>
-        <span class="mobile-brand-name">Finance manager</span>
+        <ConfirmationBtn
+          tooltip="Log out"
+          color="var(--accent-color)"
+          height="36px"
+          width="52px"
+          text="Log out?"
+          @delete="logOut()"
+        >
+          <v-icon size="small">mdi-logout</v-icon>
+        </ConfirmationBtn>
       </div>
       <div class="mobile-bottom-nav">
         <div class="mobile-action-bar">
-          <div id="mobile-actions"></div>
-          <ConfirmationBtn
-            tooltip="Log out"
-            color="var(--accent-color)"
-            height="36px"
-            width="52px"
-            text="Log out?"
-            @delete="logOut()"
-          >
-            <v-icon size="small">mdi-logout</v-icon>
-          </ConfirmationBtn>
         </div>
         <div class="mobile-nav-tabs">
           <button
@@ -262,7 +263,7 @@ function logOut() {
 
 .content.has-mobile-brand-bar {
   box-sizing: border-box;
-  padding-top: 42px;
+  padding-top: 50px;
 }
 
 .mobile-app-nav {
@@ -397,14 +398,20 @@ background: linear-gradient(
   top: 0;
   left: 0;
   right: 0;
-  height: 42px;
+  height: 50px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
   padding: 2px 12px;
   box-sizing: border-box;
   background: var(--accent-bg-color);
   z-index: 20;
+}
+
+.mobile-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .mobile-brand-bar .brand-logo {

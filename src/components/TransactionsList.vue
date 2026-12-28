@@ -2,8 +2,6 @@
     <section class="table-section">
         <header>
             <FiltersAndFunctionsBar
-                :transactions="transactions"
-                :categories="categories"
                 @add-item="setTransactionForAdd"
                 @manage-categories="manageCategories"
                 @download="downloadTransactionsList">
@@ -127,9 +125,24 @@
           <div class="mobile-category text-truncate">
             {{ item.category.name }}
           </div>
+            <MyChip
+              :label="getFormattedAmount(item)"
+              :color="item.type === TransactionType.OUTGOING ? 'var(--err-color)' : 'var(--success-color)'"
+            />
+            <ConfirmationBtn
+              tooltip="Permanently delete this item"
+              height="34px"
+              width="64px"
+              text="Delete?"
+              @click.stop
+              @delete="deleteItem(index)"
+            >
+              <v-icon size="large">mdi-delete</v-icon>
+            </ConfirmationBtn>
+
         </div>
 
-        <template #append>
+        <!-- <template #append>
           <div class="d-flex align-center ga-2">
             <MyChip
               :label="getFormattedAmount(item)"
@@ -146,7 +159,7 @@
               <v-icon size="large">mdi-delete</v-icon>
             </ConfirmationBtn>
           </div>
-        </template>
+        </template> -->
       </v-list-item>
       
       <v-divider v-if="index < computedTransactions.length - 1" />
@@ -412,8 +425,8 @@ const manageCategories = () => {
 
 @media (max-width: 960px) {
   .table-section {
-    height: calc(100vh - 42px - 112px - env(safe-area-inset-bottom));
-    height: calc(100dvh - 42px - 112px - env(safe-area-inset-bottom));
+    height: calc(100vh - 50px - 112px - env(safe-area-inset-bottom));
+    height: calc(100dvh - 50px - 112px - env(safe-area-inset-bottom));
     min-height: 0;
   }
 }
@@ -424,7 +437,7 @@ const manageCategories = () => {
 
 .mobile-item-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr) auto auto;
   align-items: center;
   gap: 8px;
   width: 100%;
