@@ -98,6 +98,7 @@ const focused = ref(false);
   transform: translateY(-50%);
   display: flex;
   align-items: center;
+  padding-right: 10px;
 }
 
 .input-field::placeholder {

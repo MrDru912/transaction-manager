@@ -1,9 +1,7 @@
 <template>
     <section class="table-section">
-        <header class="filter-section">
+        <header>
             <FiltersAndFunctionsBar
-                :transactions="transactions"
-                :categories="categories"
                 @add-item="setTransactionForAdd"
                 @manage-categories="manageCategories"
                 @download="downloadTransactionsList">
@@ -113,49 +111,55 @@
         lines="two"
         @click="updateTransaction(item, index)"
       >
-        <template #prepend>
-          <v-avatar 
-            :color="item.type === TransactionType.OUTGOING ? 'var(--err-bg-color)' : 'var(--success-bg-color)'" 
-            size="40"
-          >
-            <v-icon 
-              :color="item.type === TransactionType.OUTGOING ? 'var(--err-color)' : 'var(--success-color)'"
-              :icon="item.category.icon || 'mdi-cash'"
-            />
-          </v-avatar>
-        </template>
-
-        <v-list-item-title class="font-weight-medium text-truncate">
-          {{ item.category.name }}
-        </v-list-item-title>
-        
-        <v-list-item-subtitle class="text-caption">
-          {{ new Date(item.createdAt).toLocaleDateString('cs-CZ', { 
-            year: 'numeric', 
-            month: 'short', 
-            day: 'numeric' 
-          }) }}
-        </v-list-item-subtitle>
-
-        <template #append>
-          <div class="d-flex flex-column align-end" style="min-width: 100px;">
-            <span 
-              class="text-h6 font-weight-bold text-no-wrap"
-              :class="item.type === TransactionType.OUTGOING ? 'var(--err-color)' : 'var(--success-color)'"
-            >
-              {{ getFormattedAmount(item) }}
+        <div class="mobile-item-grid text-body-2">
+          <div class="mobile-contact-date">
+            <span class="text-truncate">{{ item.counterparty || 'N/A' }}</span>
+            <span>
+              {{ new Date(item.createdAt).toLocaleDateString('cs-CZ', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+              }) }}
             </span>
-            <v-btn
-              size="small"
-              variant="tonal"
-              color="red-accent-2"
-              class="mt-1"
-              @click.stop="deleteItem(index)"
-            >
-              <v-icon size="small">mdi-delete</v-icon>
-            </v-btn>
           </div>
-        </template>
+          <div class="mobile-category text-truncate">
+            {{ item.category.name }}
+          </div>
+            <MyChip
+              :label="getFormattedAmount(item)"
+              :color="item.type === TransactionType.OUTGOING ? 'var(--err-color)' : 'var(--success-color)'"
+            />
+            <ConfirmationBtn
+              tooltip="Permanently delete this item"
+              height="34px"
+              width="64px"
+              text="Delete?"
+              @click.stop
+              @delete="deleteItem(index)"
+            >
+              <v-icon size="large">mdi-delete</v-icon>
+            </ConfirmationBtn>
+
+        </div>
+
+        <!-- <template #append>
+          <div class="d-flex align-center ga-2">
+            <MyChip
+              :label="getFormattedAmount(item)"
+              :color="item.type === TransactionType.OUTGOING ? 'var(--err-color)' : 'var(--success-color)'"
+            />
+            <ConfirmationBtn
+              tooltip="Permanently delete this item"
+              height="34px"
+              width="64px"
+              text="Delete?"
+              @click.stop
+              @delete="deleteItem(index)"
+            >
+              <v-icon size="large">mdi-delete</v-icon>
+            </ConfirmationBtn>
+          </div>
+        </template> -->
       </v-list-item>
       
       <v-divider v-if="index < computedTransactions.length - 1" />
@@ -414,12 +418,41 @@ const manageCategories = () => {
 
 
 .mobile-list {
-  max-height: calc(100vh - 200px);
+  flex: 1 1 0;
+  min-height: 0;
   overflow-y: auto;
+}
+
+@media (max-width: 960px) {
+  .table-section {
+    height: calc(100vh - 50px - 112px - env(safe-area-inset-bottom));
+    height: calc(100dvh - 50px - 112px - env(safe-area-inset-bottom));
+    min-height: 0;
+  }
 }
 
 .transaction-item {
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.mobile-item-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.mobile-contact-date {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mobile-category {
+  min-width: 0;
 }
 
 .transaction-item:last-child {

@@ -1,8 +1,24 @@
 <template>
   <div class="auth-container">
-    <div class="tabs">
-      <div v-if="mode === 'login'" :class="{ active: mode === 'login' }" >Login</div>
-      <div v-else :class="{ active: mode === 'register' }" >Register</div>
+    <div class="tabs" role="group" aria-label="Authentication mode">
+      <button
+        type="button"
+        :class="{ active: mode === 'login' }"
+        :aria-pressed="mode === 'login'"
+        :disabled="loading"
+        @click="switchMode('login')"
+      >
+        Login
+      </button>
+      <button
+        type="button"
+        :class="{ active: mode === 'register' }"
+        :aria-pressed="mode === 'register'"
+        :disabled="loading"
+        @click="switchMode('register')"
+      >
+        Register
+      </button>
     </div>
 
     <form @submit.prevent="submit">
@@ -27,8 +43,8 @@
               :aria-label="showPassword ? 'Hide password' : 'Show password'"
               @click="showPassword = !showPassword"
             >
-              <v-icon v-if="!showPassword" size="22">mdi-eye</v-icon>
-              <v-icon v-else size="22">mdi-eye-off</v-icon>
+              <v-icon v-if="!showPassword" size="26">mdi-eye</v-icon>
+              <v-icon v-else size="26">mdi-eye-off</v-icon>
             </button>
           </template>
         </MyInput>
@@ -38,54 +54,104 @@
           {{ loading ? 'Loading...' : mode === 'login' ? 'Login' : 'Register' }}
         </MyBtn>
       </div>
-      <div class="field">
-        <MyBtn v-if="mode === 'login'" @click="mode = 'register'" type="submit" variant="filled" color="var(--grey)" hover-color="var(--accent-color)" :width="60">Don't have an account? Register</MyBtn>
-        <MyBtn v-if="mode === 'register'" @click="mode = 'login'" type="submit" variant="filled" color="var(--grey)" hover-color="var(--accent-color)" :width="60">Already have an account? Login</MyBtn>
-      </div>
-
-      <p v-if="error" class="error">{{ error }}</p>
+      <p v-if="errors.length" class="error" role="alert">
+        <div v-for="error in errors" :key="error">{{ error }}</div>
+      </p>
+      <p v-if="isInvalidCredentials" class="register-prompt">
+        Don't have an account?
+        <button type="button" @click="switchMode('register')">Register</button>
+      </p>
       <p v-if="successMessage" class="success">{{ successMessage }}</p>
     </form>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, Ref, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useQueryClient } from '@tanstack/vue-query'
 import { authApi } from '../api/auth'
 import MyBtn from '../components/MyBtn.vue'
 import MyInput from '../components/MyInput.vue'
+import { categoryKeys } from '../composables/useCategories'
+import { transactionKeys } from '../composables/useTransactions'
 
 const router = useRouter()
+const queryClient = useQueryClient()
 
 const mode = ref<'login' | 'register'>('login')
 const email = ref('')
 const password = ref('')
 const loading = ref(false)
-const error = ref('')
+const errors: Ref<string[]>= ref([])
 const successMessage = ref('')
 
 const showPassword = ref(false)
 
+const isInvalidCredentials = computed(() =>
+  mode.value === 'login' && errors.value.some((e) => e.trim().toLowerCase() === 'invalid credentials')
+)
+
+function switchMode(nextMode: 'login' | 'register') {
+  mode.value = nextMode
+  errors.value = []
+  successMessage.value = ''
+}
+
+function validateEmail(email: string, errors: string[]): boolean {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  if (!emailRegex.test(email)) {
+    errors.push('Please enter a valid email address.')
+    return false
+  }
+  return true
+}
+
+function validatePasswordOnRegister(password: string, errors: string[]): boolean {
+  let passwordIsValid = true
+  if (password.length < 6) {
+    errors.push('Password must be at least 6 characters long.')
+    passwordIsValid = false
+  }
+  const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/
+  if (!passwordRegex.test(password)) {
+    errors.push('Password must contain at least one uppercase letter, one lowercase letter, and one number.')
+    passwordIsValid = false
+  }
+  return passwordIsValid
+}
+
 async function submit() {
-  error.value = ''
+  errors.value = []
   successMessage.value = ''
   loading.value = true
 
   try {
+    if (!validateEmail(email.value, errors.value))
+    {
+      return
+    }
+
     if (mode.value === 'login') {
       const response = await authApi.login({ email: email.value, password: password.value })
+      queryClient.removeQueries({ queryKey: transactionKeys.all })
+      queryClient.removeQueries({ queryKey: categoryKeys.all })
       localStorage.setItem('access_token', response.accessToken)
       localStorage.setItem('refresh_token', response.refreshToken)
       await router.push('/transactions')
     } else {
+      if (!validatePasswordOnRegister(password.value, errors.value)) {
+        return
+      }
       const response = await authApi.register({ email: email.value, password: password.value })
+      queryClient.removeQueries({ queryKey: transactionKeys.all })
+      queryClient.removeQueries({ queryKey: categoryKeys.all })
       localStorage.setItem('access_token', response.accessToken)
       localStorage.setItem('refresh_token', response.refreshToken)
       await router.push('/transactions')
     }
   } catch (e: any) {
-    error.value = e.response?.data?.message ?? 'Something went wrong'
+    errors.value.push(e.response?.data?.message ?? 'Something went wrong')
   } finally {
     loading.value = false
   }
@@ -104,24 +170,28 @@ async function submit() {
 .tabs {
   display: flex;
   margin-bottom: 1.5rem;
-    background-color: var(--accent-bg-color);
-
+  background-color: var(--accent-bg-color);
 }
 
-.tabs div {
+.tabs button {
   flex: 1;
   padding: 0.75rem;
   background: none;
+  border: none;
   font-size: 14px;
   color: #6b7280;
-  color: #111;
   font-weight: 500;
+  cursor: pointer;
 }
 
-.tabs div.active {
+.tabs button.active {
   color: #111;
-  font-weight: 500;
-  text-align: center;
+  background: var(--accent-bg-color);
+  box-shadow: inset 0 -2px 0 var(--accent-color);
+}
+
+.tabs button:disabled {
+  cursor: default;
 }
 
 .field {
@@ -165,6 +235,21 @@ form button:disabled {
   color: #dc2626;
   font-size: 13px;
   margin-top: 0.75rem;
+}
+
+.register-prompt {
+  font-size: 13px;
+  margin-top: 0.5rem;
+}
+
+.register-prompt button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-color);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .success {
