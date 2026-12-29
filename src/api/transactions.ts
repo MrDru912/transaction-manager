@@ -2,6 +2,7 @@ import { apiClient } from './client';
 import type { Transaction } from '../types/index';
 import type { TransactionRequest } from '../types/dto/TransactionRequest';
 import type { TransactionDTO } from '../types/dto';
+import { dateToLocalDateTimeString } from '../utils/dateUtils';
 
 const dtoToTransaction = ({ createdAt, counterParty, ...dto }: TransactionDTO): Transaction => ({
   ...dto,
@@ -16,7 +17,7 @@ const toTransactionRequest = (transaction: Omit<Transaction, 'id'>): Transaction
   }
 
   return {
-    createdAt: transaction.createdAt,
+    createdAt: dateToLocalDateTimeString(transaction.createdAt),
     categoryId,
     amount: transaction.amount,
     type: transaction.type,

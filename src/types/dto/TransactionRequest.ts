@@ -1,7 +1,7 @@
 import { TransactionType } from "../TransactionType";
 
 export interface TransactionRequest {
-  createdAt: Date;
+  createdAt: string;
   categoryId: number;
   amount: number;
   type: TransactionType;

@@ -37,7 +37,7 @@ const modeHeader = computed(() => {
   return props.mode === OperationType.ADD ? "Add transaction" : "Update transaction";
 });
 
-const transactionDate = ref(props.transaction.createdAt === undefined ? new Date().toISOString().split('T')[0] : dateToString(props.transaction.createdAt));
+const transactionDate = ref(props.transaction.createdAt === undefined ? dateToString(new Date()) : dateToString(props.transaction.createdAt));
 const transactionAmount = ref(props.transaction.amount == undefined ? 0 : props.transaction.amount);
 const transactionCategory = ref(props.transaction.category == undefined ? props.categories[0] : props.transaction.category);
 const transactionCurrency = ref(props.transaction.currency == undefined ? props.currencies[0] : props.transaction.currency);
@@ -50,7 +50,7 @@ async function sumbitTransactionForm(event) {
   console.log('sumbitTransactionForm');
 
     event.preventDefault();
-    const today = new Date().toISOString().split('T')[0];
+    const today = dateToString(new Date());
     
     if (transactionDate.value > today) {
       alert('Date cannot be in the future.');
@@ -59,7 +59,7 @@ async function sumbitTransactionForm(event) {
     console.log("Transaction location: " + transactionLocation.value);
     const transaction: Transaction = {
       id: props.mode === OperationType.ADD ? undefined : props.transaction.id,
-      createdAt: new Date(Date.parse(transactionDate.value)),
+      createdAt: new Date(`${transactionDate.value}T00:00:00`),
       amount: Number(transactionAmount.value),
       currency: transactionCurrency.value,
       counterparty: transactionCounterparty.value,
@@ -68,8 +68,7 @@ async function sumbitTransactionForm(event) {
       description: transactionDescription.value,
       type: transactionType.value
     }
-    transaction.createdAt.setHours(0, 0, 0, 0);
-  
+
     console.log("Submitiing transaction in the form: " + JSON.stringify(transaction));
     
     if (props.mode === OperationType.ADD) {
