@@ -53,11 +53,11 @@
               item-title="title"
               item-value="value"
             />
-            <MySelect 
+            <!-- <MySelect 
               v-model="typeFilter" 
               label="+/-" 
               :items="['All', 'INCOMING', 'OUTGOING']"
-            />
+            /> -->
             </div>          
           <!-- <MySelect 
             v-model="transactionCategory" 
@@ -77,51 +77,49 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import BouncingButton from "./BouncingButton.vue";
-import { Category } from "../types";
-import { OperationType } from "./OperationType";
-import { useCategoryMutations } from "../composables/useCategories";
+import { computed, ref, watch } from "vue";
 import MyBtn from "./MyBtn.vue";
 import MyInput from "./MyInput.vue";
 import BaseFormCard from "./BaseFormCard.vue";
-import { useGlobalStore } from "../stores/globalStore";
-import { useCurrencies } from "../composables/useCurrencies";
-import { ALL_CURRENCIES_FILTER } from "../utils/filters";
 import MySelect from "./MySelect.vue";
 import MySearchSelect from "./MySearchSelect.vue";
+import { useGlobalStore } from "../stores/globalStore";
+import { useCurrencies } from "../composables/useCurrencies";
+import { ALL_CURRENCIES_FILTER, DEFAULT_STATS_CURRENCY } from "../utils/filters";
 
-const { addCategory: useAddcategory, updateCategory: useUpdateCategory } = useCategoryMutations();
-
-const store = useGlobalStore();
-const  { data: currencies } = useCurrencies();
-
-const currencyOptions = computed(() => {
-  return [
-    { title: 'All', value: ALL_CURRENCIES_FILTER },
-    ...(currencies.value ?? []).map(currency => ({ title: currency, value: currency }))
-  ];
-})
+const props = withDefaults(
+  defineProps<{ allowAllCurrencies?: boolean }>(),
+  { allowAllCurrencies: true },
+)
 
 const emits = defineEmits<{
-(event: "close-form"): void;
+  (event: "close-form"): void;
 }>();
 
-const currencyFilter = ref(store.statsCurrencyFilter);
+const store = useGlobalStore();
+const { data: currencies } = useCurrencies();
+
+const currencyOptions = computed(() => [
+  ...(props.allowAllCurrencies ? [{ title: 'All', value: ALL_CURRENCIES_FILTER }] : []),
+  ...(currencies.value ?? []).map(c => ({ title: c, value: c })),
+])
+
 const typeFilter = ref(store.transactionType);
 const filterFrom = ref(store.filterFrom || undefined);
 const filterTo = ref(store.filterTo || undefined);
 
-const closeForm = () => {
-  emits('close-form');
-}
+const currencyFilter = ref(
+  !props.allowAllCurrencies && store.statsCurrencyFilter === ALL_CURRENCIES_FILTER
+    ? DEFAULT_STATS_CURRENCY
+    : store.statsCurrencyFilter
+);
 
 const applyFilters = () => {
   store.setDateFromFilter(filterFrom.value);
   store.setDateToFilter(filterTo.value);
   store.setCurrencyFilter(currencyFilter.value);
   store.setTransactionType(typeFilter.value);
-  closeForm();
+  emits('close-form');
 }
 </script>
 
