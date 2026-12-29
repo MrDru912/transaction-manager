@@ -49,7 +49,7 @@ const formatted = computed(() => {
   justify-content: center;
   background: color-mix(in srgb, var(--tone) 12%, white);
   color: color-mix(in srgb, var(--tone) 70%, black);
-  border-radius: 8px;
+  border-radius: 4px;
 }
 
 .title { font-size: 13px; font-weight: 600; }

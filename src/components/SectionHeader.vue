@@ -1,14 +1,13 @@
 <script setup lang="ts">
 defineProps<{ title: string; options: { label: string; value: string }[] }>()
 const model = defineModel<string>({ required: true })
+import Toggle from './Toggle.vue'
 </script>
 
 <template>
   <div class="section-header">
     <h2>{{ title }}</h2>
-    <v-btn-toggle v-model="model" mandatory density="compact" variant="outlined" divided color="#7C3AED">
-      <v-btn v-for="o in options" :key="o.value" :value="o.value" size="small">{{ o.label }}</v-btn>
-    </v-btn-toggle>
+    <Toggle v-model="model" :options="options" />
   </div>
 </template>
 
