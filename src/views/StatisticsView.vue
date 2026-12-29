@@ -7,10 +7,11 @@
         <SectionHeader class="head-left" title="Financial summary" :options="summaryOptions" v-model="summaryView" />
         <SectionHeader class="head-right" title="Breakdown by category" :options="breakdownOptions" v-model="breakdownView" />
           <div class="stats-cell number-row area-numbers">
+          <NumberCard title="Balance" :value="totalBalance" :currency="activeCurrency" color="var(--accent-color)"/>
           <NumberCard title="Expenses" sign="-" :value="totalExpenses" :currency="activeCurrency" color="var(--err-color)"/>
           <NumberCard title="Income" sign="+" :value="totalIncome" :currency="activeCurrency" color="var(--success-color)"/>
           
-          <NumberCard title="Balance" :value="totalBalance" :currency="activeCurrency" color="var(--accent-color)"/>
+          
           </div>
 
           <div class="stats-cell chart-cell area-middle">
@@ -75,9 +76,10 @@ const summaryView = ref('expense')
 const breakdownView = ref('expense')
 
 const summaryOptions = [
+  { label: 'All', value: 'all' },
   { label: 'Expenses', value: 'expense' },
   { label: 'Income', value: 'income' },
-  { label: 'All', value: 'all' },
+
 ]
 const breakdownOptions = [
   { label: 'Expenses', value: 'expense' },
