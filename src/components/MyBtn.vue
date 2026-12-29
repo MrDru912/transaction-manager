@@ -38,23 +38,8 @@ const pressed = ref(false);
 const releasing = ref(false);
 let releaseTimer: number | null = null;
 
-const colorRgb = computed(() => {
-  if (!props.color) return null;
-  const hex = props.color.replace('#', '');
-  const r = parseInt(hex.substring(0, 2), 16);
-  const g = parseInt(hex.substring(2, 4), 16);
-  const b = parseInt(hex.substring(4, 6), 16);
-  return `${r}, ${g}, ${b}`;
-});
-
-const hoverColorRgb = computed(() => {
-  if (!props.hoverColor) return null;
-  const hex = props.hoverColor.replace('#', '');
-  const r = parseInt(hex.substring(0, 2), 16);
-  const g = parseInt(hex.substring(2, 4), 16);
-  const b = parseInt(hex.substring(4, 6), 16);
-  return `${r}, ${g}, ${b}`;
-});
+const colorWithOpacity = (color: string, opacity: number) =>
+  `color-mix(in srgb, ${color} ${opacity}%, transparent)`;
 
 const darkenColor = (hex: string, percent: number = 15): string => {
   if (hex.startsWith('var(')) {
@@ -84,28 +69,21 @@ const buttonStyle = computed(() => {
   };
 
   if (props.color) {
-    const rgb = colorRgb.value;
-    
     if (props.variant === 'text')
     {
-      // style.color = props.color;
-      // style.backgroundColor = `rgba(${rgb}, 0.05)`;
-      console.log(hoverColorRgb.value + " " + colorRgb.value);
-      
       style['--base-color'] = props.color;
       style['--hover-bg-color'] = `var(--accent-bg-color)`;
-      style['--hover-color'] = props.hoverColor ?? props.color!;
-      style['--pressed-bg-color'] = `rgba(${hoverColorRgb.value ?? rgb}, 0.15)`;
+      style['--hover-color'] = props.hoverColor ?? props.color;
+      style['--pressed-bg-color'] = colorWithOpacity(props.hoverColor ?? props.color, 15);
     }
     else if (props.variant === 'outlined') {
-      style.borderColor = `rgba(${rgb}, 0.3)`;
-      style.backgroundColor = `rgba(${rgb}, 0.05)`;
+      style.borderColor = colorWithOpacity(props.color, 30);
+      style.backgroundColor = colorWithOpacity(props.color, 5);
       style.color = props.color;
       
-      // ← ADDED THESE THREE LINES
-      style['--hover-bg-color'] = `rgba(${rgb}, 0.1)`;
-      style['--pressed-bg-color'] = `rgba(${rgb}, 0.15)`;
-      style['--hover-border-color'] = `rgba(${rgb}, 0.5)`;
+      style['--hover-bg-color'] = colorWithOpacity(props.color, 10);
+      style['--pressed-bg-color'] = colorWithOpacity(props.color, 15);
+      style['--hover-border-color'] = colorWithOpacity(props.color, 50);
     }
     else if (props.variant === 'filled')
     {
