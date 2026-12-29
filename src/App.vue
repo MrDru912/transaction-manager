@@ -5,9 +5,11 @@ import sound from '../src/assets/music-theme.mp3'
 import sound2 from '../src/assets/music-theme-2.mp3'
 import sound3 from '../src/assets/music-theme-3.mp3'
 import clickSoundFile from '../src/assets/click4.wav'
-import { useIsMutating, useIsFetching } from '@tanstack/vue-query';
+import { useIsMutating, useIsFetching, useQueryClient } from '@tanstack/vue-query';
 import NavItem from './components/NavItem.vue';
 import ConfirmationBtn from './components/ConfirmationBtn.vue';
+import { categoryKeys } from './composables/useCategories';
+import { transactionKeys } from './composables/useTransactions';
 
 const { smAndDown } = useDisplay();
 
@@ -34,6 +36,7 @@ const currentView = ref('Transactions') // default view
 
 const isMutating = useIsMutating();
 const isFetching = useIsFetching();
+const queryClient = useQueryClient();
 
 const isLoading = computed(() => isFetching.value > 0 || isMutating.value > 0);
 
@@ -125,6 +128,8 @@ window.addEventListener('popstate', (event) => {
 const isAuthPage = computed(() => route.path === '/auth')
 
 function logOut() {
+  queryClient.removeQueries({ queryKey: transactionKeys.all });
+  queryClient.removeQueries({ queryKey: categoryKeys.all });
   localStorage.removeItem('access_token');
   localStorage.removeItem('refresh_token');
   router.push('/auth');

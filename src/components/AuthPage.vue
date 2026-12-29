@@ -69,11 +69,15 @@
 <script setup lang="ts">
 import { computed, Ref, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useQueryClient } from '@tanstack/vue-query'
 import { authApi } from '../api/auth'
 import MyBtn from '../components/MyBtn.vue'
 import MyInput from '../components/MyInput.vue'
+import { categoryKeys } from '../composables/useCategories'
+import { transactionKeys } from '../composables/useTransactions'
 
 const router = useRouter()
+const queryClient = useQueryClient()
 
 const mode = ref<'login' | 'register'>('login')
 const email = ref('')
@@ -130,6 +134,8 @@ async function submit() {
 
     if (mode.value === 'login') {
       const response = await authApi.login({ email: email.value, password: password.value })
+      queryClient.removeQueries({ queryKey: transactionKeys.all })
+      queryClient.removeQueries({ queryKey: categoryKeys.all })
       localStorage.setItem('access_token', response.accessToken)
       localStorage.setItem('refresh_token', response.refreshToken)
       await router.push('/transactions')
@@ -138,6 +144,8 @@ async function submit() {
         return
       }
       const response = await authApi.register({ email: email.value, password: password.value })
+      queryClient.removeQueries({ queryKey: transactionKeys.all })
+      queryClient.removeQueries({ queryKey: categoryKeys.all })
       localStorage.setItem('access_token', response.accessToken)
       localStorage.setItem('refresh_token', response.refreshToken)
       await router.push('/transactions')
