@@ -34,8 +34,8 @@ defineEmits(['click'])
 .nav-item::before {
   content: "";
   position: absolute;
-  top: 0;
-  bottom: 0;
+  top: 2px;
+  bottom: 2px;
   left: 0;
   width: 5px;
   background: var(--accent-color);

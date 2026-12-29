@@ -222,9 +222,10 @@ function logOut() {
           </ConfirmationBtn>
         </div>
         <v-divider></v-divider>
-        <div style="display: flex; flex-direction: column; gap: 4px; padding: 8px">
+        <div style="display: flex; flex-direction: column; gap: 0px; padding: 0px">
           <NavItem icon="mdi-table-large" label="Transactions" :active="route.path === '/transactions'" @click="openTransactionsView" />
           <NavItem icon="mdi-chart-arc" label="Statistics" :active="route.path === '/statistics'" @click="openStatisticsView" />
+          <NavItem icon="mdi-currency-usd" label="Budget" :active="route.path === '/budget-and-goals'" @click="router.push('/budget-and-goals')" />
 
           <v-list-item link align="center">
             <v-switch color="var(--accent-color)" label="Turn on music" v-model="turnOnMusic" @click="playClickSound(); toggleMusic()" />
@@ -526,7 +527,7 @@ background: linear-gradient(
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 16px 12px;
+  padding: 6px;
 }
 
 .brand {
@@ -542,7 +543,8 @@ background: linear-gradient(
   flex-shrink: 0;
   width: 40px;
   height: 40px;
-  background: var(--accent-color);;
+  background: var(--accent-color);
+  border-radius: 10%;
   color: white;
 }
 

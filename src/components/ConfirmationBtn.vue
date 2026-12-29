@@ -14,7 +14,7 @@
       <slot v-if="!isConfirmMode" />
       <slot v-else name="confirm">
         <!-- <v-icon size="large">mdi-delete</v-icon> -->
-        {{ props.text || 'Confirm' }}
+        {{ props.text || 'Confirm?' }}
       </slot>
     </span>
   </button>

@@ -64,7 +64,7 @@
   color="var(--accent-color)" 
   variant="text" 
   height="34px" 
-  width="64px"
+  width="68px"
   class="ma-0 mr-1"
   @click="updateTransaction(item)"
 >
@@ -75,8 +75,9 @@
                   <ConfirmationBtn
                     variant="delete"
                     tooltip="Permanently delete this item"
+                    text="Confirm?"
                     height="34px"
-                    width="64px"
+                    width="68px"
                     @delete="deleteItem(index)"
                     :delete-duration="800">
                     <v-icon size="large">mdi-delete</v-icon>
@@ -132,8 +133,8 @@
             <ConfirmationBtn
               tooltip="Permanently delete this item"
               height="34px"
-              width="64px"
-              text="Delete?"
+              width="68px"
+              text="Confirm?"
               @click.stop
               @delete="deleteItem(index)"
             >
