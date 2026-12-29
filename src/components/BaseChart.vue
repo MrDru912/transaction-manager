@@ -12,5 +12,5 @@ defineProps<{ option: EChartsCoreOption; loading?: boolean }>()
 </script>
 
 <template>
-  <VChart :option="option" :loading="loading" autoresize style="width: 100%; height: 320px" />
+  <VChart :option="option" :loading="loading" autoresize style="width: 100%; height: 100%; min-height: 0" />
 </template>

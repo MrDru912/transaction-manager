@@ -7,6 +7,22 @@
     --success-color:#388e3c;
     --success-bg-color:#388e3c1f;
 
+    /* Sunset pastel palette */
+    --sunset-rose: #F6B8C8;
+    --sunset-pink: #F5B7B1;
+    --sunset-coral: #F3AFA6;
+    --sunset-peach: #F8C4A0;
+    --sunset-apricot: #FFD6A5;
+    --sunset-yellow: #FFE5A0;
+    --sunset-gold: #F6D6A8;
+    --sunset-lavender: #C9B6E4;
+    --sunset-mauve: #D8B4D8;
+    --sunset-lilac: #E8C9E8;
+    --sunset-orange: #F6A878;
+    --sunset-sand: #EAD5C0;
+    --sunset-blue: #B9CDE5;
+    --sunset-mint: #C5DED1;
+
     /* var(--accent-color) */
 }
 

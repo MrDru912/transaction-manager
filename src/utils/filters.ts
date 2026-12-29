@@ -4,6 +4,7 @@ import { TransactionType } from "../types/TransactionType";
 export interface TransactionTypeItem {title: string, value: TransactionType | 'All'}
 
 export const ALL_CURRENCIES_FILTER = '__ALL_CURRENCIES__' as const;
+export const DEFAULT_STATS_CURRENCY = 'CZK';
 
 export const filterTransactionsByDateInterval = (t: Transaction, filterFrom, filterTo) => {
     const createdAtDate = new Date(t.createdAt);

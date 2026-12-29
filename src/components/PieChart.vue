@@ -100,6 +100,9 @@ function describeArc(x: number, y: number, r: number, startAngle: number, endAng
 
 <template>
   <div class="pie-chart-container">
+  <h3 class="chart-title">By category</h3>
+
+  <div class="chart-area">
 <svg
   viewBox="0 0 200 200"
   width="250"
@@ -124,6 +127,7 @@ function describeArc(x: number, y: number, r: number, startAngle: number, endAng
     </template>
   </g>
 </svg>
+  </div>
     <div class="legend">
       <div
         v-for="(cat, i) in categories"
@@ -140,10 +144,40 @@ function describeArc(x: number, y: number, r: number, startAngle: number, endAng
 </template>
 
 <style scoped>
+.pie-chart-container {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;          /* the parent needs a defined height */
+  padding: 12px;
+  overflow: hidden;
+}
+
+.chart-area {
+  flex: 1 1 0;           /* takes the space the legend leaves */
+  min-height: 0;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+.pie-chart,
+.pie-chart-svg,
+.chart {
+  box-sizing: border-box;
+  width: min(92cqw, 92cqh, 320px);
+  height: min(92cqw, 92cqh, 320px);
+}
+
 .pie-chart-svg {
   transform: perspective(600px) rotateX(10deg) rotateY(15deg);
   transition: transform 1s;
 }
+
 .pie-slice {
   opacity: 0;
   transform: scale(0.5);
@@ -157,21 +191,9 @@ function describeArc(x: number, y: number, r: number, startAngle: number, endAng
   }
 }
 
-
-.pie-chart-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin: 20px auto;
-}
-
-
 .pie-chart {
-  width: 300px;
-  height: 300px;
   border-radius: 50%;
   border: 4px solid #ccc;
-  margin-bottom: 16px;
   animation: timer 4s infinite linear;
 }
 
@@ -184,8 +206,6 @@ function describeArc(x: number, y: number, r: number, startAngle: number, endAng
 .chart {
   background: conic-gradient(red var(--percentage), white 0);
   border-radius: 50%;
-  width: 40vmin;
-  height: 40vmin;
   animation: timer 4s infinite linear;
 }
 
@@ -195,41 +215,18 @@ function describeArc(x: number, y: number, r: number, startAngle: number, endAng
   }
 }
 
-
-@media (max-width: 600px) {
-  .pie-chart {
-    width: 160px;
-    height: 160px;
-  }
-}
-
-@media (min-width: 601px) and (max-width: 960px) {
-  .pie-chart {
-    width: 250px;
-    height: 250px;
-  }
-}
-
-@media (min-width: 961px) {
-  .pie-chart {
-    width: 320px;
-    height: 320px;
-  }
-}
-
-
 .legend {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 220px;
-  font-size: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  width: 100%;
+  font-size: 13px;
 }
 
 .legend-item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
 }
 
 .legend-color {
@@ -241,13 +238,19 @@ function describeArc(x: number, y: number, r: number, startAngle: number, endAng
 }
 
 .legend-label {
-  flex-grow: 1;
   margin-left: 4px;
   text-transform: capitalize;
 }
 
 .legend-percent {
+  margin-left: 6px;
   color: #666;
   font-weight: bold;
+}
+.chart-title {
+  align-self: flex-start;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
 }
 </style>
