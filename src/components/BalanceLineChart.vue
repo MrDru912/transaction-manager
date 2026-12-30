@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import type { Transaction } from '../types'
 import { cssColor, groupByPeriod, moneyFormatter, useEChart } from '../composables/useCashFlow'
+import GranularityMenu from './GranularityMenu.vue'
+import type { Granularity } from '../composables/useCashFlow'
+
 
 const props = defineProps<{ transactions: Transaction[]; currency: string; view: string }>()
 
-const periods = computed(() => groupByPeriod(props.transactions))
+const granularity = ref<Granularity>('auto')
+const periods = computed(() => groupByPeriod(props.transactions, granularity.value))
 
 // Running total, rounded to 2 decimals
 const running = (values: number[]) => {
@@ -53,7 +57,10 @@ const el = useEChart(() => {
 </script>
 
 <template>
-  <div ref="el" class="chart"></div>
+  <div class="chart-wrap">
+    <div ref="el" class="chart"></div>
+    <GranularityMenu v-model="granularity" />
+  </div>
 </template>
 
 <style scoped>
@@ -63,5 +70,9 @@ const el = useEChart(() => {
   min-height: 0;
   box-sizing: border-box;
 }
-
+.chart-wrap {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+}
 </style>

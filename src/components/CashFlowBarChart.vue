@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import type { Transaction } from '../types'
 import { cssColor, groupByPeriod, moneyFormatter, useEChart } from '../composables/useCashFlow'
+import GranularityMenu from './GranularityMenu.vue'
+import type { Granularity } from '../composables/useCashFlow'
+
 
 const props = defineProps<{ transactions: Transaction[]; currency: string }>()
 
-const periods = computed(() => groupByPeriod(props.transactions))
+const granularity = ref<Granularity>('auto')
+const periods = computed(() => groupByPeriod(props.transactions, granularity.value))
 
 const el = useEChart(() => ({ title: {
     text: 'Cashflow',
@@ -17,7 +21,7 @@ const el = useEChart(() => ({ title: {
       fontWeight: 750,
     },
   },
-  legend: { right: 16, top: 16},
+  legend: { right: 48, top: 16, padding: 0},
   grid: { left: 16, right: 16, top: 56, bottom: 8, containLabel: true },
   tooltip: {
     trigger: 'axis',
@@ -49,7 +53,10 @@ const el = useEChart(() => ({ title: {
 </script>
 
 <template>
-  <div ref="el" class="chart"></div>
+  <div class="chart-wrap">
+    <div ref="el" class="chart"></div>
+    <GranularityMenu v-model="granularity" />
+  </div>
 </template>
 
 <style scoped>
@@ -58,5 +65,10 @@ const el = useEChart(() => ({ title: {
   height: 100%;
   min-height: 0px;
   box-sizing: border-box;
+}
+.chart-wrap {
+  position: relative;
+  height: 100%;
+  min-height: 0;
 }
 </style>

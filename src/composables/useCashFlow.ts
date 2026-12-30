@@ -10,9 +10,10 @@ export interface Period {
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
+export type Granularity = 'auto' | 'day' | 'month' | 'year'
 // Groups by day for ranges up to about two months, otherwise by month.
 // Empty days or months are kept, so the time axis has no jumps.
-export function groupByPeriod(transactions: Transaction[]): Period[] {
+export function groupByPeriod(transactions: Transaction[], granularity: Granularity = 'auto' ): Period[] {
   if (!transactions.length) return []
 
   const items = transactions
@@ -22,17 +23,28 @@ export function groupByPeriod(transactions: Transaction[]): Period[] {
   const first = items[0].date
   const last = items[items.length - 1].date
   const daily = last.getTime() - first.getTime() <= 62 * 24 * 60 * 60 * 1000
+  const unit = granularity !== 'auto' ? granularity : daily ? 'day' : 'month'
 
-  const label = (d: Date) =>
-    `${d.getFullYear()}-${pad(d.getMonth() + 1)}` + (daily ? `-${pad(d.getDate())}` : '')
+  const label = (d: Date) => {
+  let text = `${d.getFullYear()}`
+    if (unit !== 'year') { text += `-${pad(d.getMonth() + 1)}`}
+    if (unit === 'day') { text += `-${pad(d.getDate())}` }
+  return text
+}
 
   const periods = new Map<string, Period>()
-  const cursor = new Date(first.getFullYear(), first.getMonth(), daily ? first.getDate() : 1)
+  const cursor = new Date(
+    first.getFullYear(),
+    unit === 'year' ? 0 : first.getMonth(),
+    unit === 'day' ? first.getDate() : 1,
+  )
   while (cursor <= last) {
     periods.set(label(cursor), { label: label(cursor), income: 0, expense: 0 })
-    if (daily) cursor.setDate(cursor.getDate() + 1)
-    else cursor.setMonth(cursor.getMonth() + 1)
+    if (unit === 'day') cursor.setDate(cursor.getDate() + 1)
+    else if (unit === 'month') cursor.setMonth(cursor.getMonth() + 1)
+    else cursor.setFullYear(cursor.getFullYear() + 1)
   }
+
 
   for (const { t, date } of items) {
     const period = periods.get(label(date))!
@@ -47,14 +59,11 @@ export function groupByPeriod(transactions: Transaction[]): Period[] {
 export const cssColor = (name: string, fallback: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback
 
-export const moneyFormatter = (currency: string) => (value: unknown) => {
-  const n = Number(value)
-  try {
-    return new Intl.NumberFormat('en-GB', { style: 'currency', currency }).format(n)
-  } catch {
-    return `${n.toFixed(2)} ${currency}`
-  }
-}
+export const moneyFormatter = (currency: string) => (value: unknown) =>
+  `${new Intl.NumberFormat('en-GB', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Number(value))} ${currency}`
 
 // Creates the chart, redraws it on data changes and resizes it with its box
 export function useEChart(getOption: () => echarts.EChartsOption) {
